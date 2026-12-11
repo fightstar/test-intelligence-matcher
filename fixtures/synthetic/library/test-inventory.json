@@ -1,0 +1,558 @@
+{
+  "schemaVersion": "test-inventory/1",
+  "metadata": {
+    "product": "Test Intelligence Matcher",
+    "mode": "FULL",
+    "complete": true,
+    "corpusRoot": "playwright",
+    "discovery": {
+      "tool": "playwright --list --reporter=json",
+      "projects": [
+        "setup",
+        "chromium"
+      ]
+    },
+    "note": "Synthetic fixture describing tests of a fictional library-lending web application.",
+    "counts": {
+      "discovered": 11,
+      "eligible": 10,
+      "completed": 10,
+      "resolved": 9,
+      "unresolved": 1,
+      "pending": 0
+    }
+  },
+  "tests": [
+    {
+      "stableId": "e2e/auth.setup.ts::::authenticate as member::setup",
+      "file": "e2e/auth.setup.ts",
+      "line": 4,
+      "suitePath": [],
+      "title": "authenticate as member",
+      "project": "setup",
+      "tags": [],
+      "category": "nonProduct",
+      "matcherEligible": false,
+      "analysisStatus": "notAnalyzed",
+      "executionState": "enabled",
+      "executionEvidence": "",
+      "coverageState": "executable",
+      "summary": "",
+      "steps": [],
+      "assertions": [],
+      "expectedOutcomes": [],
+      "preconditions": [],
+      "pageObjects": [],
+      "fixtures": [],
+      "helpers": [],
+      "implementationTrail": [],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/login.spec.ts::Sign in::member signs in with valid credentials::chromium",
+      "file": "e2e/login.spec.ts",
+      "line": 7,
+      "suitePath": [
+        "Sign in"
+      ],
+      "title": "member signs in with valid credentials",
+      "project": "chromium",
+      "tags": [
+        "@smoke"
+      ],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Starts signed out, signs in with a registered member account and checks the dashboard and the signed-in member.",
+      "steps": [
+        "Open the sign-in page",
+        "Fill in the email and password of a registered member",
+        "Click the Sign in button"
+      ],
+      "assertions": [
+        "expect(page).toHaveURL('/sign-in')",
+        "expect(page).toHaveURL('/dashboard')",
+        "expect(dashboardPage.heading).toHaveText('Your loans')",
+        "expect(dashboardPage.signedInAs).toHaveText('member@example.invalid')"
+      ],
+      "expectedOutcomes": [
+        "The sign-in page is shown before signing in (no existing session)",
+        "The dashboard page is shown",
+        "The dashboard heading reads 'Your loans'",
+        "The dashboard shows the member signed in as member@example.invalid"
+      ],
+      "preconditions": [
+        "A registered member account exists",
+        "Starts without a signed-in session: test.use() clears the project storage state"
+      ],
+      "pageObjects": [
+        "LoginPage",
+        "DashboardPage"
+      ],
+      "fixtures": [
+        "loginPage",
+        "dashboardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/login-page.ts",
+          "symbol": "LoginPage.signIn",
+          "role": "action"
+        },
+        {
+          "file": "pages/dashboard-page.ts",
+          "symbol": "DashboardPage.heading",
+          "role": "locator"
+        },
+        {
+          "file": "pages/dashboard-page.ts",
+          "symbol": "DashboardPage.signedInAs",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/login.spec.ts::Sign in::wrong password shows an error::chromium",
+      "file": "e2e/login.spec.ts",
+      "line": 16,
+      "suitePath": [
+        "Sign in"
+      ],
+      "title": "wrong password shows an error",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Starts signed out, signs in with a wrong password and checks the error message.",
+      "steps": [
+        "Open the sign-in page",
+        "Fill in a registered email and a wrong password",
+        "Click the Sign in button"
+      ],
+      "assertions": [
+        "expect(loginPage.errorMessage).toHaveText('Invalid email or password')"
+      ],
+      "expectedOutcomes": [
+        "The error 'Invalid email or password' is shown"
+      ],
+      "preconditions": [
+        "A registered member account exists",
+        "Starts without a signed-in session: test.use() clears the project storage state"
+      ],
+      "pageObjects": [
+        "LoginPage"
+      ],
+      "fixtures": [
+        "loginPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/login-page.ts",
+          "symbol": "LoginPage.errorMessage",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/search.spec.ts::Catalog search::search by title lists matching books::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 5,
+      "suitePath": [
+        "Catalog search"
+      ],
+      "title": "search by title lists matching books",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Searches the catalog by title and checks that the matching book is listed.",
+      "steps": [
+        "Open the catalog",
+        "Search for the title 'The Silent Garden'"
+      ],
+      "assertions": [
+        "expect(searchPage.results).toContainText('The Silent Garden')"
+      ],
+      "expectedOutcomes": [
+        "The matching book appears in the results"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)",
+        "The catalog contains 'The Silent Garden'"
+      ],
+      "pageObjects": [
+        "SearchPage"
+      ],
+      "fixtures": [
+        "searchPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/search-page.ts",
+          "symbol": "SearchPage.searchByTitle",
+          "role": "action"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/search.spec.ts::Catalog search::search without matches shows a hint::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 11,
+      "suitePath": [
+        "Catalog search"
+      ],
+      "title": "search without matches shows a hint",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "skip",
+      "executionEvidence": "test.skip() without a condition at the start of the test body.",
+      "coverageState": "intendedOnly",
+      "summary": "Searches for a missing title and checks the empty-results message. The test is skipped.",
+      "steps": [
+        "Open the catalog",
+        "Search for a title that does not exist"
+      ],
+      "assertions": [
+        "expect(searchPage.emptyMessage).toHaveText('No books found')"
+      ],
+      "expectedOutcomes": [
+        "The message 'No books found' is shown"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)"
+      ],
+      "pageObjects": [
+        "SearchPage"
+      ],
+      "fixtures": [
+        "searchPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/search-page.ts",
+          "symbol": "SearchPage.emptyMessage",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/search.spec.ts::Catalog search::filter results by genre::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 18,
+      "suitePath": [
+        "Catalog search"
+      ],
+      "title": "filter results by genre",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Applies a genre filter to search results without checking the outcome.",
+      "steps": [
+        "Open the catalog",
+        "Search for 'garden'",
+        "Select the genre filter 'Fiction'"
+      ],
+      "assertions": [],
+      "expectedOutcomes": [],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)"
+      ],
+      "pageObjects": [
+        "SearchPage"
+      ],
+      "fixtures": [
+        "searchPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/search-page.ts",
+          "symbol": "SearchPage.selectGenre",
+          "role": "action"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/loans.spec.ts::Loans::borrow an available book::chromium",
+      "file": "e2e/loans.spec.ts",
+      "line": 7,
+      "suitePath": [
+        "Loans"
+      ],
+      "title": "borrow an available book",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Borrows an available book and checks its status and the loan due date.",
+      "steps": [
+        "Open the page of an available book",
+        "Click Borrow",
+        "Open the loans page"
+      ],
+      "assertions": [
+        "expect(bookPage.status).toHaveText('On loan')",
+        "expect(loansPage.dueDate(bookTitle)).toHaveText(dueDateIn(14))"
+      ],
+      "expectedOutcomes": [
+        "The book status is 'On loan'",
+        "The loan due date is 14 days from today"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)",
+        "The book is available"
+      ],
+      "pageObjects": [
+        "BookPage",
+        "LoansPage"
+      ],
+      "fixtures": [
+        "bookPage",
+        "loansPage"
+      ],
+      "helpers": [
+        "dueDateIn"
+      ],
+      "implementationTrail": [
+        {
+          "file": "pages/book-page.ts",
+          "symbol": "BookPage.borrow",
+          "role": "action"
+        },
+        {
+          "file": "pages/loans-page.ts",
+          "symbol": "LoansPage.dueDate",
+          "role": "locator"
+        },
+        {
+          "file": "helpers/dates.ts",
+          "symbol": "dueDateIn",
+          "role": "helper"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/loans.spec.ts::Loans::borrowing is refused at the loan limit::chromium",
+      "file": "e2e/loans.spec.ts",
+      "line": 15,
+      "suitePath": [
+        "Loans"
+      ],
+      "title": "borrowing is refused at the loan limit",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "conditional",
+      "executionEvidence": "test.skip(browserName === 'webkit', ...) skips the test only in WebKit.",
+      "coverageState": "executable",
+      "summary": "Tries to borrow a book with 5 active loans and checks that borrowing is refused.",
+      "steps": [
+        "Use a member account with 5 active loans",
+        "Open the page of an available book",
+        "Click Borrow"
+      ],
+      "assertions": [
+        "expect(bookPage.limitMessage).toHaveText('Loan limit reached')",
+        "expect(loansPage.activeLoans).toHaveCount(5)"
+      ],
+      "expectedOutcomes": [
+        "The message 'Loan limit reached' is shown",
+        "The member still has 5 active loans"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)",
+        "The member has 5 active loans (fixture memberAtLimit)"
+      ],
+      "pageObjects": [
+        "BookPage",
+        "LoansPage"
+      ],
+      "fixtures": [
+        "memberAtLimit",
+        "bookPage",
+        "loansPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "memberAtLimit",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/book-page.ts",
+          "symbol": "BookPage.limitMessage",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/loans.spec.ts::Loans::renew a loan once::chromium",
+      "file": "e2e/loans.spec.ts",
+      "line": 24,
+      "suitePath": [
+        "Loans"
+      ],
+      "title": "renew a loan once",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "fixme",
+      "executionEvidence": "test.fixme() marks the test as not ready.",
+      "coverageState": "intendedOnly",
+      "summary": "Renews a loan and checks the extended due date. The test is marked fixme.",
+      "steps": [
+        "Borrow a book",
+        "Click Renew on the loans page"
+      ],
+      "assertions": [
+        "expect(loansPage.dueDate(bookTitle)).toHaveText(dueDateIn(21))"
+      ],
+      "expectedOutcomes": [
+        "The due date is 21 days from today"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)"
+      ],
+      "pageObjects": [
+        "LoansPage"
+      ],
+      "fixtures": [
+        "loansPage"
+      ],
+      "helpers": [
+        "dueDateIn"
+      ],
+      "implementationTrail": [
+        {
+          "file": "pages/loans-page.ts",
+          "symbol": "LoansPage.renew",
+          "role": "action"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/loans.spec.ts::Loans::renew button is visible for active loans::chromium",
+      "file": "e2e/loans.spec.ts",
+      "line": 33,
+      "suitePath": [
+        "Loans"
+      ],
+      "title": "renew button is visible for active loans",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Borrows a book and checks that the Renew button is visible on the loans page.",
+      "steps": [
+        "Borrow a book",
+        "Open the loans page"
+      ],
+      "assertions": [
+        "expect(loansPage.renewButton(bookTitle)).toBeVisible()"
+      ],
+      "expectedOutcomes": [
+        "The Renew button is visible"
+      ],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)"
+      ],
+      "pageObjects": [
+        "LoansPage"
+      ],
+      "fixtures": [
+        "loansPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/loans-page.ts",
+          "symbol": "LoansPage.renewButton",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/loans.spec.ts::Loans::renewal extends the due date::chromium",
+      "file": "e2e/loans.spec.ts",
+      "line": 39,
+      "suitePath": [
+        "Loans"
+      ],
+      "title": "renewal extends the due date",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "unresolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Delegates renewal and its checks to an external helper whose source is not available.",
+      "steps": [
+        "Borrow a book",
+        "Call renewAndVerify(page, bookTitle)"
+      ],
+      "assertions": [],
+      "expectedOutcomes": [],
+      "preconditions": [
+        "Signed in as a member through the chromium project storage state (setup project)"
+      ],
+      "pageObjects": [],
+      "fixtures": [
+        "page"
+      ],
+      "helpers": [
+        "renewAndVerify"
+      ],
+      "implementationTrail": [],
+      "unresolvedDependencies": [
+        "renewAndVerify from package '@acme/library-test-kit': source not available in the corpus"
+      ]
+    }
+  ]
+}

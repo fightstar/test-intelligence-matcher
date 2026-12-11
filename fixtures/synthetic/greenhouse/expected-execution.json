@@ -1,0 +1,73 @@
+{
+ "note": "Approved oracle for the greenhouse scenarios (report 18): the execution state each discovered test must get, and why. Written from the fixture sources, not from any agent output.",
+ "tests": {
+  "auth.setup.ts::::sign in as gardener::setup": {
+   "executionState": "enabled",
+   "conditions": []
+  },
+  "tests/beds.spec.ts::Beds::a new bed appears in the list::chromium": {
+   "executionState": "enabled",
+   "conditions": [
+    {
+     "construct": "automatic fixture _releaseSkip: testInfo.skip(ids.length > 0, ...) for @case tags listed in the release skip list",
+     "source": "@release_skips",
+     "resolution": "false",
+     "evidence": "'bed-add' is not in skipped"
+    }
+   ]
+  },
+  "tests/beds.spec.ts::Beds::an archived bed leaves the list::chromium": {
+   "executionState": "skip",
+   "conditions": [
+    {
+     "construct": "automatic fixture _releaseSkip: testInfo.skip(ids.length > 0, ...) for @case tags listed in the release skip list",
+     "source": "@release_skips",
+     "resolution": "true",
+     "evidence": "'bed-archive' is in skipped"
+    }
+   ]
+  },
+  "tests/beds.spec.ts::Beds::an empty bed name is refused::chromium": {
+   "executionState": "enabled",
+   "conditions": [
+    {
+     "construct": "automatic fixture _releaseSkip: testInfo.skip(ids.length > 0, ...) for @case tags listed in the release skip list",
+     "source": "fixtures/base.ts",
+     "resolution": "false",
+     "evidence": "the test has no @case tag, so the list of skipped cases is empty"
+    }
+   ]
+  },
+  "tests/watering.spec.ts::Watering::watering is disabled without a bed::chromium": {
+   "executionState": "enabled",
+   "conditions": [
+    {
+     "construct": "automatic fixture _releaseSkip: testInfo.skip(ids.length > 0, ...) for @case tags listed in the release skip list",
+     "source": "@release_skips",
+     "resolution": "false",
+     "evidence": "'water-empty' is not in skipped"
+    }
+   ]
+  },
+  "tests/watering.spec.ts::Watering::the rain sensor pauses watering::chromium": {
+   "executionState": "conditional",
+   "conditions": [
+    {
+     "construct": "automatic fixture _releaseSkip: testInfo.skip(ids.length > 0, ...) for @case tags listed in the release skip list",
+     "source": "fixtures/base.ts",
+     "resolution": "false",
+     "evidence": "the test has no @case tag"
+    },
+    {
+     "construct": "test.skip(process.env.GREENHOUSE_SENSORS !== \"on\", ...) in the test body",
+     "source": "tests/watering.spec.ts",
+     "resolution": "unresolved",
+     "evidence": "depends on the environment variable GREENHOUSE_SENSORS at run time"
+    }
+   ]
+  }
+ },
+ "excluded": [
+  "tests/experimental-sensors.spec.ts::::the humidity chart renders::chromium"
+ ]
+}

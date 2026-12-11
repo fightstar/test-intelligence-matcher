@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "golden-labels/3",
+  "approval": {
+    "status": "approved",
+    "approvedBy": "project owner",
+    "date": "2026-12-08",
+    "note": "Synthetic labels drafted with the fixtures, revised after the first human review (LIB-11 ac-1 partial; LIB-2 ac-2 and LIB-22 ac-1 split; per-outcome assertion evidence) and approved by the project owner, including the LIB-22 ac-2 indeterminate judgment call. Converted to golden-labels/3 on 2026-12-08 (ADR-23): expected outcomes moved to the requirements inventory with the same texts; evidence now references outcome IDs. Classifications, quotes, gaps and verdicts unchanged. LIB-31 desc-2 added on 2026-12-08 by owner decision (task 31): eligibility follows the configured analysis scope, so the email-branding statement is eligible; expected verdict uncovered because no test in the corpus asserts an email, a logo or colors. Earlier labels unchanged; the previous dataset is kept in history/dataset-1/."
+  },
+  "requirements": {
+    "jira:LIB-2:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/login.spec.ts::Sign in::member signs in with valid credentials::chromium": {
+          "classification": "full",
+          "testQuote": "Fill in the email and password of a registered member",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(dashboardPage.signedInAs).toHaveText('member@example.invalid')"
+            },
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(page).toHaveURL('/dashboard')"
+            }
+          ],
+          "gaps": [],
+          "rationale": "Starts signed out (asserts the sign-in page first), signs in, and asserts both the signed-in member and the dashboard."
+        }
+      }
+    },
+    "jira:LIB-2:req:ac-2": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/login.spec.ts::Sign in::wrong password shows an error::chromium": {
+          "classification": "full",
+          "testQuote": "Fill in a registered email and a wrong password",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(loginPage.errorMessage).toHaveText('Invalid email or password')"
+            }
+          ],
+          "gaps": [],
+          "rationale": "Submits a wrong password and asserts the exact error message."
+        },
+        "e2e/login.spec.ts::Sign in::member signs in with valid credentials::chromium": {
+          "classification": "supporting",
+          "testQuote": "Open the sign-in page",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Uses the same form but asserts the successful path."
+        }
+      }
+    },
+    "jira:LIB-2:req:ac-3": {
+      "coverageUncertainty": "No candidate asserts that the member stays on the sign-in page after a wrong password.",
+      "labels": {
+        "e2e/login.spec.ts::Sign in::wrong password shows an error::chromium": {
+          "classification": "supporting",
+          "testQuote": "Fill in a registered email and a wrong password",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Submits a wrong password but asserts only the error message, not the page the member is on."
+        },
+        "e2e/login.spec.ts::Sign in::member signs in with valid credentials::chromium": {
+          "classification": "supporting",
+          "testQuote": "expect(page).toHaveURL('/sign-in')",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Asserts the sign-in URL only before valid credentials are submitted. That is a precondition, not the page after a wrong password."
+        }
+      }
+    },
+    "jira:LIB-11:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/search.spec.ts::Catalog search::search by title lists matching books::chromium": {
+          "classification": "partial",
+          "testQuote": "Search for the title 'The Silent Garden'",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(searchPage.results).toContainText('The Silent Garden')"
+            }
+          ],
+          "gaps": [
+            "Does not assert that every book whose title matches is listed: only one exact title is searched for and checked."
+          ],
+          "rationale": "Asserts that one known matching title appears in the results. It does not show that every matching book is listed."
+        },
+        "e2e/search.spec.ts::Catalog search::filter results by genre::chromium": {
+          "classification": "supporting",
+          "testQuote": "Select the genre filter 'Fiction'",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Performs a search but asserts nothing."
+        }
+      }
+    },
+    "jira:LIB-11:req:ac-2": {
+      "coverageUncertainty": "No candidate asserts the 'No books found' message in an executable test.",
+      "labels": {
+        "e2e/search.spec.ts::Catalog search::search without matches shows a hint::chromium": {
+          "classification": "supporting",
+          "testQuote": "Search for a title that does not exist",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Asserts the message, but the test is skipped (intendedOnly). A disabled test never establishes coverage."
+        }
+      }
+    },
+    "jira:LIB-21:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/loans.spec.ts::Loans::borrow an available book::chromium": {
+          "classification": "full",
+          "testQuote": "Click Borrow",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(bookPage.status).toHaveText('On loan')"
+            },
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(loansPage.dueDate(bookTitle)).toHaveText(dueDateIn(14))"
+            }
+          ],
+          "gaps": [],
+          "rationale": "Asserts the 'On loan' status and the due date 14 days from today."
+        }
+      }
+    },
+    "jira:LIB-21:req:ac-2": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/loans.spec.ts::Loans::borrowing is refused at the loan limit::chromium": {
+          "classification": "full",
+          "testQuote": "Use a member account with 5 active loans",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(loansPage.activeLoans).toHaveCount(5)"
+            },
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(bookPage.limitMessage).toHaveText('Loan limit reached')"
+            }
+          ],
+          "gaps": [],
+          "rationale": "Asserts the refusal message and that the member still has exactly 5 active loans after trying to borrow. Runs except in WebKit, which this configuration does not use."
+        }
+      }
+    },
+    "jira:LIB-22:req:ac-1": {
+      "coverageUncertainty": "Whether renewAndVerify asserts the extended due date cannot be seen.",
+      "labels": {
+        "e2e/loans.spec.ts::Loans::renew a loan once::chromium": {
+          "classification": "supporting",
+          "testQuote": "Click Renew on the loans page",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Asserts the extended due date, but the test is marked fixme (intendedOnly)."
+        },
+        "e2e/loans.spec.ts::Loans::renew button is visible for active loans::chromium": {
+          "classification": "supporting",
+          "testQuote": "The Renew button is visible",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Asserts only that the Renew button is visible, not the renewal result."
+        },
+        "e2e/loans.spec.ts::Loans::renewal extends the due date::chromium": {
+          "classification": "uncertain",
+          "testQuote": "renewal extends the due date",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Its visible title concerns this outcome, but its checks are inside renewAndVerify, whose source is not available."
+        }
+      }
+    },
+    "jira:LIB-22:req:ac-2": {
+      "coverageUncertainty": "Whether renewAndVerify checks that a second renewal is refused cannot be seen.",
+      "labels": {
+        "e2e/loans.spec.ts::Loans::renew a loan once::chromium": {
+          "classification": "supporting",
+          "testQuote": "Click Renew on the loans page",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Its title mentions 'once', but it renews a single time and asserts only the new due date. It is also marked fixme."
+        },
+        "e2e/loans.spec.ts::Loans::renew button is visible for active loans::chromium": {
+          "classification": "supporting",
+          "testQuote": "The Renew button is visible",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Asserts only that the Renew button is visible before any renewal."
+        },
+        "e2e/loans.spec.ts::Loans::renewal extends the due date::chromium": {
+          "classification": "uncertain",
+          "testQuote": "Call renewAndVerify(page, bookTitle)",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Its visible steps renew a loan through renewAndVerify, whose source is not available. Whether it also checks the renewal limit cannot be seen."
+        }
+      }
+    },
+    "jira:LIB-31:req:desc-1": {
+      "coverageUncertainty": "No candidate asserts the overdue reminder email.",
+      "labels": {
+        "e2e/loans.spec.ts::Loans::renewal extends the due date::chromium": {
+          "classification": "rejected",
+          "testQuote": null,
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Unresolved, but its visible evidence concerns loan renewal, not email. Code that is not shown is not by itself a reason for uncertainty."
+        }
+      }
+    },
+    "jira:LIB-31:req:desc-2": {
+      "coverageUncertainty": "No candidate asserts the reminder email or its logo and colors.",
+      "labels": {
+        "e2e/loans.spec.ts::Loans::renewal extends the due date::chromium": {
+          "classification": "rejected",
+          "testQuote": null,
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Unresolved, but its visible evidence concerns loan renewal, not email branding. Code that is not shown is not by itself a reason for uncertainty."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "schemaVersion": "requirements-inventory/2",
+  "metadata": {
+    "product": "Test Intelligence Matcher",
+    "mode": "FULL",
+    "complete": true,
+    "source": {
+      "system": "jira",
+      "site": "example.invalid",
+      "projectKey": "LIB"
+    },
+    "note": "Synthetic fixture describing a fictional library-lending web application.",
+    "counts": {
+      "features": 4,
+      "issues": 5,
+      "requirements": 11,
+      "matcherEligibleRequirements": 10
+    }
+  },
+  "features": [
+    {
+      "featureKey": "LIB-1",
+      "summary": "Member account",
+      "status": "Done"
+    },
+    {
+      "featureKey": "LIB-10",
+      "summary": "Catalog search",
+      "status": "Done"
+    },
+    {
+      "featureKey": "LIB-20",
+      "summary": "Loans",
+      "status": "Done"
+    },
+    {
+      "featureKey": "LIB-30",
+      "summary": "Notifications",
+      "status": "Done"
+    }
+  ],
+  "issues": [
+    {
+      "issueKey": "LIB-2",
+      "issueType": "Story",
+      "summary": "Sign in",
+      "status": "Done",
+      "featureKey": "LIB-1",
+      "parentKey": "LIB-1"
+    },
+    {
+      "issueKey": "LIB-11",
+      "issueType": "Story",
+      "summary": "Search the catalog",
+      "status": "Done",
+      "featureKey": "LIB-10",
+      "parentKey": "LIB-10"
+    },
+    {
+      "issueKey": "LIB-21",
+      "issueType": "Story",
+      "summary": "Borrow a book",
+      "status": "Done",
+      "featureKey": "LIB-20",
+      "parentKey": "LIB-20"
+    },
+    {
+      "issueKey": "LIB-22",
+      "issueType": "Story",
+      "summary": "Renew a loan",
+      "status": "Done",
+      "featureKey": "LIB-20",
+      "parentKey": "LIB-20"
+    },
+    {
+      "issueKey": "LIB-31",
+      "issueType": "Story",
+      "summary": "Overdue reminders",
+      "status": "Done",
+      "featureKey": "LIB-30",
+      "parentKey": "LIB-30"
+    }
+  ],
+  "requirements": [
+    {
+      "stableId": "jira:LIB-2:req:ac-1",
+      "issueKey": "LIB-2",
+      "featureKey": "LIB-1",
+      "title": "Sign in with valid credentials",
+      "statement": "A registered member who enters a valid email and password is signed in and sees the dashboard.",
+      "acceptanceCriteria": [
+        "Given a registered member, when valid credentials are submitted, then the member is signed in and the dashboard is shown."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Given a registered member, when valid credentials are submitted, then the member is signed in and the dashboard is shown.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "is signed in",
+          "sourceQuote": "the member is signed in"
+        },
+        {
+          "id": "out-2",
+          "text": "sees the dashboard",
+          "sourceQuote": "the dashboard is shown"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-2:req:ac-2",
+      "issueKey": "LIB-2",
+      "featureKey": "LIB-1",
+      "title": "Error message for a wrong password",
+      "statement": "When the password is wrong, the message 'Invalid email or password' is shown.",
+      "acceptanceCriteria": [
+        "Given a wrong password, the error 'Invalid email or password' is shown."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 2
+      },
+      "sourceQuote": "Given a wrong password, the error 'Invalid email or password' is shown.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "the message 'Invalid email or password' is shown",
+          "sourceQuote": "the error 'Invalid email or password' is shown"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-2:req:ac-3",
+      "issueKey": "LIB-2",
+      "featureKey": "LIB-1",
+      "title": "Stay on the sign-in page after a wrong password",
+      "statement": "When the password is wrong, the member stays on the sign-in page.",
+      "acceptanceCriteria": [
+        "The member remains on the sign-in page."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 3
+      },
+      "sourceQuote": "The member remains on the sign-in page.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "the member stays on the sign-in page",
+          "sourceQuote": "The member remains on the sign-in page"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-11:req:ac-1",
+      "issueKey": "LIB-11",
+      "featureKey": "LIB-10",
+      "title": "Search by title",
+      "statement": "Searching the catalog by title lists every book whose title matches.",
+      "acceptanceCriteria": [
+        "Given books in the catalog, a title search lists the matching books."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Given books in the catalog, a title search lists the matching books.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "lists every book whose title matches",
+          "sourceQuote": "a title search lists the matching books"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-11:req:ac-2",
+      "issueKey": "LIB-11",
+      "featureKey": "LIB-10",
+      "title": "Hint for empty search results",
+      "statement": "When no book matches the search, the message 'No books found' is shown.",
+      "acceptanceCriteria": [
+        "Given a search without matches, the message 'No books found' is shown."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 2
+      },
+      "sourceQuote": "Given a search without matches, the message 'No books found' is shown.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "the message 'No books found' is shown",
+          "sourceQuote": "the message 'No books found' is shown"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-21:req:ac-1",
+      "issueKey": "LIB-21",
+      "featureKey": "LIB-20",
+      "title": "Borrow an available book",
+      "statement": "Borrowing an available book marks it 'On loan' and sets a due date 14 days later.",
+      "acceptanceCriteria": [
+        "Given an available book, when the member borrows it, the book shows 'On loan' and the due date is 14 days later."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Given an available book, when the member borrows it, the book shows 'On loan' and the due date is 14 days later.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "marks it 'On loan'",
+          "sourceQuote": "the book shows 'On loan'"
+        },
+        {
+          "id": "out-2",
+          "text": "sets a due date 14 days later",
+          "sourceQuote": "the due date is 14 days later"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-21:req:ac-2",
+      "issueKey": "LIB-21",
+      "featureKey": "LIB-20",
+      "title": "Loan limit",
+      "statement": "A member with 5 active loans cannot borrow another book and sees the message 'Loan limit reached'.",
+      "acceptanceCriteria": [
+        "Given 5 active loans, borrowing is refused with the message 'Loan limit reached'."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 2
+      },
+      "sourceQuote": "Given 5 active loans, borrowing is refused with the message 'Loan limit reached'.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "cannot borrow another book",
+          "sourceQuote": "borrowing is refused"
+        },
+        {
+          "id": "out-2",
+          "text": "sees the message 'Loan limit reached'",
+          "sourceQuote": "with the message 'Loan limit reached'"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-22:req:ac-1",
+      "issueKey": "LIB-22",
+      "featureKey": "LIB-20",
+      "title": "Renewal extends the due date",
+      "statement": "Renewing an active loan extends its due date by 7 days.",
+      "acceptanceCriteria": [
+        "Given an active loan, renewing it extends the due date by 7 days."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Given an active loan, renewing it extends the due date by 7 days.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "extends its due date by 7 days",
+          "sourceQuote": "extends the due date by 7 days"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-22:req:ac-2",
+      "issueKey": "LIB-22",
+      "featureKey": "LIB-20",
+      "title": "Renew a loan only once",
+      "statement": "An active loan can be renewed only once.",
+      "acceptanceCriteria": [
+        "A loan can be renewed only once."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 2
+      },
+      "sourceQuote": "A loan can be renewed only once.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "can be renewed only once",
+          "sourceQuote": "can be renewed only once"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-31:req:desc-1",
+      "issueKey": "LIB-31",
+      "featureKey": "LIB-30",
+      "title": "Overdue reminder email",
+      "statement": "One day after a loan becomes overdue, the member receives a reminder email.",
+      "acceptanceCriteria": [],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "description",
+        "index": 1
+      },
+      "sourceQuote": "One day after a loan becomes overdue, the member receives a reminder email.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": true,
+      "manualReviewReasons": [
+        "The behavior is an email and is not visible in the web interface."
+      ],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "the member receives a reminder email",
+          "sourceQuote": "the member receives a reminder email"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:LIB-31:req:desc-2",
+      "issueKey": "LIB-31",
+      "featureKey": "LIB-30",
+      "title": "Branded reminder email",
+      "statement": "Reminder emails use the library logo and colors.",
+      "acceptanceCriteria": [],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "description",
+        "index": 2
+      },
+      "sourceQuote": "Reminder emails use the library logo and colors.",
+      "status": "completed",
+      "matcherEligible": false,
+      "manualReview": true,
+      "manualReviewReasons": [
+        "Visual branding is not product behavior that functional tests can verify."
+      ],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "use the library logo and colors",
+          "sourceQuote": "use the library logo and colors"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    }
+  ],
+  "diagnostics": {
+    "validationFailures": [],
+    "rejectedCandidates": [
+      {
+        "issueKey": "LIB-31",
+        "text": "Refactor the email template engine.",
+        "reason": "Implementation task, not product behavior."
+      }
+    ],
+    "orphanAudit": []
+  }
+}

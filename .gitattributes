@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+# Preserve release bytes for fixtures checked against pinned SHA-256 hashes.
+/fixtures/synthetic/library/golden-labels.json -text !eol
+/fixtures/synthetic/library/expected-verdicts.json -text !eol
+/fixtures/synthetic/library/history/dataset-1/requirements-inventory.json -text !eol
+/fixtures/synthetic/library/history/dataset-1/golden-labels.json -text !eol
+/fixtures/synthetic/library/history/dataset-1/expected-verdicts.json -text !eol
+/fixtures/synthetic/taskboard/golden-labels.json -text !eol
+/fixtures/synthetic/taskboard/expected-verdicts.json -text !eol

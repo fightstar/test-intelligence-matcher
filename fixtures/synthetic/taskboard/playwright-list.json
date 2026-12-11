@@ -1,0 +1,336 @@
+{
+  "config": {
+    "rootDir": "playwright",
+    "projects": [
+      {
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "e2e"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "title": "e2e/search.spec.ts",
+      "file": "e2e/search.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Tag search",
+          "file": "e2e/search.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "tag search finds a tagged task",
+              "ok": true,
+              "tags": [],
+              "id": "x0",
+              "file": "e2e/search.spec.ts",
+              "line": 6,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Overdue filter",
+          "file": "e2e/search.spec.ts",
+          "line": 14,
+          "column": 6,
+          "specs": [
+            {
+              "title": "overdue filter on a fresh board",
+              "ok": true,
+              "tags": [],
+              "id": "x1",
+              "file": "e2e/search.spec.ts",
+              "line": 15,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "overdue filter hides a future task",
+              "ok": true,
+              "tags": [],
+              "id": "x2",
+              "file": "e2e/search.spec.ts",
+              "line": 24,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "e2e/boards.spec.ts",
+      "file": "e2e/boards.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Board members",
+          "file": "e2e/boards.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "add members to a board",
+              "ok": true,
+              "tags": [],
+              "id": "x3",
+              "file": "e2e/boards.spec.ts",
+              "line": 5,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "member limit message",
+              "ok": true,
+              "tags": [],
+              "id": "x4",
+              "file": "e2e/boards.spec.ts",
+              "line": 13,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "New board",
+          "file": "e2e/boards.spec.ts",
+          "line": 20,
+          "column": 6,
+          "specs": [
+            {
+              "title": "new board shows the default columns",
+              "ok": true,
+              "tags": [],
+              "id": "x5",
+              "file": "e2e/boards.spec.ts",
+              "line": 21,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "new board has a Done column",
+              "ok": true,
+              "tags": [],
+              "id": "x6",
+              "file": "e2e/boards.spec.ts",
+              "line": 26,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "e2e/tasks.spec.ts",
+      "file": "e2e/tasks.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Tasks",
+          "file": "e2e/tasks.spec.ts",
+          "line": 5,
+          "column": 6,
+          "specs": [
+            {
+              "title": "deleted task disappears from the board",
+              "ok": true,
+              "tags": [],
+              "id": "x7",
+              "file": "e2e/tasks.spec.ts",
+              "line": 6,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "deleting a task shows a confirmation",
+              "ok": true,
+              "tags": [],
+              "id": "x8",
+              "file": "e2e/tasks.spec.ts",
+              "line": 13,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "completing a task moves it to Done",
+              "ok": true,
+              "tags": [],
+              "id": "x9",
+              "file": "e2e/tasks.spec.ts",
+              "line": 20,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            },
+            {
+              "title": "export the board as CSV",
+              "ok": true,
+              "tags": [],
+              "id": "x10",
+              "file": "e2e/tasks.spec.ts",
+              "line": 26,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Viewer",
+          "file": "e2e/tasks.spec.ts",
+          "line": 32,
+          "column": 6,
+          "specs": [
+            {
+              "title": "viewer cannot edit a task",
+              "ok": true,
+              "tags": [],
+              "id": "x11",
+              "file": "e2e/tasks.spec.ts",
+              "line": 35,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "expected"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

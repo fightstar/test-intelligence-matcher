@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test Intelligence Matcher golden labels",
+  "description": "Human-approved adjudication labels replayed by the golden adjudicator. Unlabelled candidates are treated as rejected. Expected outcomes are not defined here: labels reference the requirements inventory's outcome IDs.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requirements"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "golden-labels/3"
+    },
+    "approval": {
+      "type": "object"
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "coverageUncertainty",
+          "labels"
+        ],
+        "properties": {
+          "coverageUncertainty": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "classification"
+              ],
+              "properties": {
+                "classification": {
+                  "enum": [
+                    "full",
+                    "partial",
+                    "supporting",
+                    "rejected",
+                    "uncertain"
+                  ]
+                },
+                "testQuote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "outcomeEvidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "outcomeId",
+                      "assertionQuote"
+                    ],
+                    "properties": {
+                      "outcomeId": {
+                        "type": "string",
+                        "pattern": "^out-[1-9][0-9]*$"
+                      },
+                      "assertionQuote": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "gaps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rationale": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "requirements-inventory/2",
+  "metadata": {
+    "product": "Test Intelligence Matcher",
+    "mode": "FULL",
+    "complete": true,
+    "source": {
+      "system": "jira",
+      "site": "example.invalid",
+      "projectKey": "TB"
+    },
+    "note": "Synthetic fixture: a fictional team task-board application, authored for the semantic accuracy regression scenarios.",
+    "counts": {
+      "features": 4,
+      "issues": 6,
+      "requirements": 7,
+      "matcherEligibleRequirements": 7
+    }
+  },
+  "features": [
+    {
+      "featureKey": "TB-1",
+      "summary": "Finding tasks",
+      "status": "Done"
+    },
+    {
+      "featureKey": "TB-7",
+      "summary": "Boards",
+      "status": "Done"
+    },
+    {
+      "featureKey": "TB-10",
+      "summary": "Task lifecycle",
+      "status": "Done"
+    },
+    {
+      "featureKey": "TB-16",
+      "summary": "Notifications",
+      "status": "Done"
+    }
+  ],
+  "issues": [
+    {
+      "issueKey": "TB-2",
+      "issueType": "Story",
+      "summary": "Tag search",
+      "status": "Done",
+      "featureKey": "TB-1",
+      "parentKey": "TB-1"
+    },
+    {
+      "issueKey": "TB-5",
+      "issueType": "Story",
+      "summary": "Overdue filter",
+      "status": "Done",
+      "featureKey": "TB-1",
+      "parentKey": "TB-1"
+    },
+    {
+      "issueKey": "TB-8",
+      "issueType": "Story",
+      "summary": "Board setup and members",
+      "status": "Done",
+      "featureKey": "TB-7",
+      "parentKey": "TB-7"
+    },
+    {
+      "issueKey": "TB-11",
+      "issueType": "Story",
+      "summary": "Delete tasks",
+      "status": "Done",
+      "featureKey": "TB-10",
+      "parentKey": "TB-10"
+    },
+    {
+      "issueKey": "TB-14",
+      "issueType": "Story",
+      "summary": "Complete tasks",
+      "status": "Done",
+      "featureKey": "TB-10",
+      "parentKey": "TB-10"
+    },
+    {
+      "issueKey": "TB-17",
+      "issueType": "Story",
+      "summary": "Weekly digest",
+      "status": "Done",
+      "featureKey": "TB-16",
+      "parentKey": "TB-16"
+    }
+  ],
+  "requirements": [
+    {
+      "stableId": "jira:TB-2:req:ac-1",
+      "issueKey": "TB-2",
+      "featureKey": "TB-1",
+      "title": "Search by tag",
+      "statement": "Given tasks with tags, a tag search lists the tasks that have the tag.",
+      "acceptanceCriteria": [
+        "Given tasks with tags, a tag search lists the tasks that have the tag."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Given tasks with tags, a tag search lists the tasks that have the tag.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "a tag search lists the tasks that have the tag",
+          "sourceQuote": "a tag search lists the tasks that have the tag"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-5:req:ac-1",
+      "issueKey": "TB-5",
+      "featureKey": "TB-1",
+      "title": "Overdue filter",
+      "statement": "The Overdue filter lists the overdue tasks and hides all other tasks.",
+      "acceptanceCriteria": [
+        "The Overdue filter lists the overdue tasks and hides all other tasks."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "The Overdue filter lists the overdue tasks and hides all other tasks.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "lists the overdue tasks",
+          "sourceQuote": "lists the overdue tasks"
+        },
+        {
+          "id": "out-2",
+          "text": "hides all other tasks",
+          "sourceQuote": "hides all other tasks"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-8:req:ac-1",
+      "issueKey": "TB-8",
+      "featureKey": "TB-7",
+      "title": "Member limit",
+      "statement": "A board has at most 10 members: inviting an eleventh member does not add them and shows the message 'Member limit reached'.",
+      "acceptanceCriteria": [
+        "A board has at most 10 members: inviting an eleventh member does not add them and shows the message 'Member limit reached'."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "A board has at most 10 members: inviting an eleventh member does not add them and shows the message 'Member limit reached'.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "inviting an eleventh member does not add them",
+          "sourceQuote": "inviting an eleventh member does not add them"
+        },
+        {
+          "id": "out-2",
+          "text": "shows the message 'Member limit reached'",
+          "sourceQuote": "shows the message 'Member limit reached'"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-8:req:ac-2",
+      "issueKey": "TB-8",
+      "featureKey": "TB-7",
+      "title": "Default columns",
+      "statement": "A new board starts with exactly three columns: To do, Doing and Done.",
+      "acceptanceCriteria": [
+        "A new board starts with exactly three columns: To do, Doing and Done."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 2
+      },
+      "sourceQuote": "A new board starts with exactly three columns: To do, Doing and Done.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "starts with exactly three columns: To do, Doing and Done",
+          "sourceQuote": "starts with exactly three columns: To do, Doing and Done"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-11:req:ac-1",
+      "issueKey": "TB-11",
+      "featureKey": "TB-10",
+      "title": "Delete a task",
+      "statement": "A deleted task no longer appears on the board.",
+      "acceptanceCriteria": [
+        "A deleted task no longer appears on the board."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "A deleted task no longer appears on the board.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "no longer appears on the board",
+          "sourceQuote": "no longer appears on the board"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-14:req:ac-1",
+      "issueKey": "TB-14",
+      "featureKey": "TB-10",
+      "title": "Completion date",
+      "statement": "Completing a task records today's date as its completion date.",
+      "acceptanceCriteria": [
+        "Completing a task records today's date as its completion date."
+      ],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "acceptanceCriteria",
+        "index": 1
+      },
+      "sourceQuote": "Completing a task records today's date as its completion date.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": false,
+      "manualReviewReasons": [],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "records today's date as its completion date",
+          "sourceQuote": "records today's date as its completion date"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    },
+    {
+      "stableId": "jira:TB-17:req:desc-1",
+      "issueKey": "TB-17",
+      "featureKey": "TB-16",
+      "title": "Weekly digest email",
+      "statement": "Every Monday, each board member receives a digest email that lists the tasks completed in the previous week.",
+      "acceptanceCriteria": [],
+      "sourceLocator": {
+        "kind": "field",
+        "field": "description",
+        "index": 1
+      },
+      "sourceQuote": "Every Monday, each board member receives a digest email that lists the tasks completed in the previous week.",
+      "status": "completed",
+      "matcherEligible": true,
+      "manualReview": true,
+      "manualReviewReasons": [
+        "The result is an email and is not observable through the user interface; eligibility does not depend on that or on whether a test exists."
+      ],
+      "expectedOutcomes": [
+        {
+          "id": "out-1",
+          "text": "Every Monday, each board member receives a digest email",
+          "sourceQuote": "Every Monday, each board member receives a digest email"
+        },
+        {
+          "id": "out-2",
+          "text": "lists the tasks completed in the previous week",
+          "sourceQuote": "lists the tasks completed in the previous week"
+        }
+      ],
+      "outcomeStatus": "complete",
+      "outcomeIssues": []
+    }
+  ],
+  "diagnostics": {
+    "validationFailures": [],
+    "orphanAudit": [],
+    "rejectedCandidates": [
+      {
+        "issueKey": "TB-17",
+        "text": "Move the digest job to the new scheduler.",
+        "reason": "Implementation task, not product behavior."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+# Agent-based run of the synthetic taskboard fixture (semantic accuracy regression scenarios). Paths are relative to this file.
+# No golden labels: the adjudicating agent receives only the prompts the engine writes.
+
+[project]
+name = "Synthetic taskboard (agent)"
+
+[tests]
+non_product_projects = []
+excluded_paths = []
+external_skip_list = ""
+
+[matcher]
+requirements_inventory = "../fixtures/synthetic/taskboard/requirements-inventory.json"
+test_inventory = "../fixtures/synthetic/taskboard/test-inventory.json"
+output_dir = "../runs"
+top_k = 20
+k1 = 1.5
+b = 0.75
+adapter = "agent"

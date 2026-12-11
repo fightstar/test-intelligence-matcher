@@ -1,0 +1,19 @@
+# Agent-based execution on the synthetic library fixture (ADR-26). Paths are relative to this file.
+# No golden labels: the adjudicating agent receives only the prompts the engine writes.
+
+[project]
+name = "Synthetic library (agent)"
+
+[tests]
+non_product_projects = ["setup"]
+excluded_paths = []
+external_skip_list = ""
+
+[matcher]
+requirements_inventory = "../fixtures/synthetic/library/requirements-inventory.json"
+test_inventory = "../fixtures/synthetic/library/test-inventory.json"
+output_dir = "../runs"
+top_k = 20
+k1 = 1.5
+b = 0.75
+adapter = "agent"

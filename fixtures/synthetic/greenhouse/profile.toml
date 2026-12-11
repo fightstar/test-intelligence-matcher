@@ -1,0 +1,23 @@
+# Fictional profile for the hardening scenarios. Paths are relative to this file.
+[project]
+name = "Greenhouse planner (synthetic)"
+
+[tests]
+corpus_root = "playwright"
+non_product_projects = ["setup"]
+included_paths = ["tests/*", "auth.setup.ts"]
+excluded_paths = ["tests/experimental-*"]
+sensitive_paths = ["state/**"]
+external_skip_list = ""
+control_tests = []
+parity_tests = []
+
+# Read-only analysis scope outside the discovery scope: the skip list loaded by fixtures/base.ts.
+[tests.dependency_roots]
+release_skips = "shared/release-skips.json"
+
+[matcher]
+requirements_inventory = "requirements-inventory.json"
+test_inventory = "test-inventory.json"
+output_dir = "runs"
+adapter = "agent"

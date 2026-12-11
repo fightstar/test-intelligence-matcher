@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test Intelligence Matcher test inventory",
+  "description": "Written by the Test Inventory agent; read by the Matcher engine. Consistency rules (stable ID composition, state mapping, count invariants) are enforced by `validate-tests`.",
+  "type": "object",
+  "required": ["schemaVersion", "metadata", "tests"],
+  "properties": {
+    "schemaVersion": {"const": "test-inventory/1"},
+    "metadata": {
+      "type": "object",
+      "required": ["mode", "complete", "counts"],
+      "properties": {
+        "mode": {"enum": ["SAMPLE", "FULL"]},
+        "complete": {"type": "boolean"},
+        "corpusRoot": {"type": "string"},
+        "discovery": {"type": "string"},
+        "discoveryScope": {"type": "object", "description": "Optional. Copy of the discovery manifest's scope and counts (included and excluded spec files and tests)."},
+        "counts": {
+          "type": "object",
+          "required": ["discovered", "eligible", "completed", "resolved", "unresolved", "pending"],
+          "properties": {
+            "discovered": {"type": "integer", "minimum": 0},
+            "eligible": {"type": "integer", "minimum": 0},
+            "completed": {"type": "integer", "minimum": 0},
+            "resolved": {"type": "integer", "minimum": 0},
+            "unresolved": {"type": "integer", "minimum": 0},
+            "pending": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stableId", "file", "line", "suitePath", "title", "project", "tags", "category", "matcherEligible", "analysisStatus", "executionState", "executionEvidence", "coverageState", "summary", "steps", "assertions", "expectedOutcomes", "preconditions", "pageObjects", "fixtures", "helpers", "implementationTrail", "unresolvedDependencies"],
+        "properties": {
+          "stableId": {"type": "string", "description": "<file>::<suitePath joined by ' > '>::<title>::<project>"},
+          "file": {"type": "string", "description": "Relative POSIX path inside the corpus"},
+          "line": {"type": "integer", "minimum": 0},
+          "suitePath": {"type": "array", "items": {"type": "string"}},
+          "title": {"type": "string", "minLength": 1},
+          "project": {"type": "string", "minLength": 1},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "category": {"enum": ["product", "nonProduct"]},
+          "matcherEligible": {"type": "boolean"},
+          "analysisStatus": {"enum": ["resolved", "unresolved", "pending", "notAnalyzed"]},
+          "executionState": {"enum": ["enabled", "conditional", "skip", "fixme", "blocked", "externallySkipped"]},
+          "executionEvidence": {"type": "string"},
+          "coverageState": {"enum": ["executable", "intendedOnly"]},
+          "summary": {"type": "string"},
+          "steps": {"type": "array", "items": {"type": "string"}},
+          "assertions": {"type": "array", "items": {"type": "string"}},
+          "expectedOutcomes": {"type": "array", "items": {"type": "string"}},
+          "preconditions": {"type": "array", "items": {"type": "string"}},
+          "pageObjects": {"type": "array", "items": {"type": "string"}},
+          "fixtures": {"type": "array", "items": {"type": "string"}},
+          "helpers": {"type": "array", "items": {"type": "string"}},
+          "implementationTrail": {
+            "type": "array",
+            "items": {"type": "object", "required": ["file", "symbol", "role"],
+                      "properties": {"file": {"type": "string"}, "symbol": {"type": "string"}, "role": {"type": "string"}}}
+          },
+          "unresolvedDependencies": {"type": "array", "items": {"type": "string"}},
+          "executionConditions": {
+            "type": "array",
+            "description": "Optional. Each runtime condition found for this test and whether it was evaluated statically. Source references: '<corpus path>', '@<dependency root>' or '@<dependency root>/<path>'.",
+            "items": {"type": "object", "required": ["construct", "source", "resolution", "evidence"],
+                      "properties": {"construct": {"type": "string"}, "source": {"type": "string"},
+                                     "resolution": {"enum": ["true", "false", "unresolved"]},
+                                     "evidence": {"type": "string"}}}
+          }
+        }
+      }
+    }
+  }
+}

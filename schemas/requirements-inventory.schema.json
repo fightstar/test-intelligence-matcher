@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test Intelligence Matcher requirements inventory",
+  "description": "Written by the Requirements Inventory agent; read by the Matcher engine. Consistency rules that JSON Schema cannot express are enforced by `validate-requirements`. Expected outcomes are owned here (ADR-23): the adjudicator refers to them by ID and cannot change them.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "metadata",
+    "features",
+    "issues",
+    "requirements",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "requirements-inventory/2"
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "mode",
+        "complete",
+        "counts"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "SAMPLE",
+            "FULL"
+          ]
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "object"
+        },
+        "counts": {
+          "type": "object",
+          "required": [
+            "features",
+            "issues",
+            "requirements",
+            "matcherEligibleRequirements"
+          ],
+          "properties": {
+            "features": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "issues": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requirements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "matcherEligibleRequirements": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "featureKey",
+          "summary"
+        ],
+        "properties": {
+          "featureKey": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "issueKey",
+          "issueType",
+          "summary",
+          "featureKey"
+        ],
+        "properties": {
+          "issueKey": {
+            "type": "string"
+          },
+          "issueType": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "featureKey": {
+            "type": "string"
+          },
+          "parentKey": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stableId",
+          "issueKey",
+          "featureKey",
+          "title",
+          "statement",
+          "acceptanceCriteria",
+          "sourceLocator",
+          "sourceQuote",
+          "status",
+          "matcherEligible",
+          "manualReview",
+          "manualReviewReasons",
+          "expectedOutcomes",
+          "outcomeStatus",
+          "outcomeIssues"
+        ],
+        "properties": {
+          "stableId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*:[^:\\s]+:req:[^:\\s]+$"
+          },
+          "issueKey": {
+            "type": "string"
+          },
+          "featureKey": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptanceCriteria": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceLocator": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "field",
+                  "comment",
+                  "summary",
+                  "attachment",
+                  "linkedDocument"
+                ]
+              },
+              "field": {
+                "type": "string"
+              },
+              "index": {
+                "type": "integer"
+              }
+            }
+          },
+          "sourceQuote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "pending",
+              "failed"
+            ]
+          },
+          "matcherEligible": {
+            "type": "boolean"
+          },
+          "manualReview": {
+            "type": "boolean"
+          },
+          "manualReviewReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectedOutcomes": {
+            "type": "array",
+            "description": "Every observable result the requirement demands. text is verbatim from statement or acceptanceCriteria; sourceQuote is verbatim from the requirement's sourceQuote.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "sourceQuote"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^out-[1-9][0-9]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceQuote": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "outcomeStatus": {
+            "enum": [
+              "complete",
+              "incomplete",
+              "ambiguous",
+              "missing"
+            ],
+            "description": "complete: the list is the inventory's confirmed outcome list. Any other value blocks every verdict but indeterminate and requires outcomeIssues and manualReview."
+          },
+          "outcomeIssues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "validationFailures",
+        "rejectedCandidates"
+      ],
+      "properties": {
+        "validationFailures": {
+          "type": "array"
+        },
+        "rejectedCandidates": {
+          "type": "array"
+        },
+        "orphanAudit": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

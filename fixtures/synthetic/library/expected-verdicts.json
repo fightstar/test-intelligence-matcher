@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "expected-verdicts/1",
+  "approval": {
+    "status": "approved",
+    "approvedBy": "project owner",
+    "date": "2026-12-08"
+  },
+  "verdicts": {
+    "jira:LIB-2:req:ac-1": "covered",
+    "jira:LIB-2:req:ac-2": "covered",
+    "jira:LIB-2:req:ac-3": "uncovered",
+    "jira:LIB-11:req:ac-1": "partial",
+    "jira:LIB-11:req:ac-2": "uncovered",
+    "jira:LIB-21:req:ac-1": "covered",
+    "jira:LIB-21:req:ac-2": "covered",
+    "jira:LIB-22:req:ac-1": "indeterminate",
+    "jira:LIB-22:req:ac-2": "indeterminate",
+    "jira:LIB-31:req:desc-1": "uncovered",
+    "jira:LIB-31:req:desc-2": "uncovered"
+  },
+  "summary": {
+    "requirements": 11,
+    "covered": 4,
+    "partial": 1,
+    "uncovered": 4,
+    "indeterminate": 2,
+    "pending": 0,
+    "failed": 0
+  },
+  "exitCode": 2
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Test Intelligence Matcher adjudication response",
+  "description": "Strict output contract of one adjudication call (prompt adjudication-prompt/6). Expected outcomes are not part of the response: they come from the requirements inventory and are referenced by outcomeId. Generated from test_intelligence_matcher/prompt.py; a contract test keeps them equal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidates",
+    "coverageUncertainty"
+  ],
+  "properties": {
+    "coverageUncertainty": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "classification",
+          "testQuote",
+          "outcomeEvidence",
+          "gaps",
+          "rationale"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "^C[0-9]{2}$"
+          },
+          "classification": {
+            "enum": [
+              "full",
+              "partial",
+              "supporting",
+              "rejected",
+              "uncertain"
+            ]
+          },
+          "testQuote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcomeEvidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcomeId",
+                "assertionQuote"
+              ],
+              "properties": {
+                "outcomeId": {
+                  "type": "string",
+                  "pattern": "^out-[1-9][0-9]*$"
+                },
+                "assertionQuote": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rationale": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

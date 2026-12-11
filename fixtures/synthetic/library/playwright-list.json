@@ -1,0 +1,70 @@
+{
+  "config": {
+    "rootDir": "playwright",
+    "projects": [
+      {"id": "setup", "name": "setup", "testDir": "e2e"},
+      {"id": "chromium", "name": "chromium", "testDir": "e2e"}
+    ]
+  },
+  "suites": [
+    {
+      "title": "e2e/auth.setup.ts", "file": "e2e/auth.setup.ts", "line": 0, "column": 0,
+      "specs": [
+        {"title": "authenticate as member", "ok": true, "tags": [], "id": "s1", "file": "e2e/auth.setup.ts", "line": 4, "column": 6,
+         "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "setup", "projectName": "setup", "results": [], "status": "expected"}]}
+      ]
+    },
+    {
+      "title": "e2e/login.spec.ts", "file": "e2e/login.spec.ts", "line": 0, "column": 0, "specs": [],
+      "suites": [
+        {
+          "title": "Sign in", "file": "e2e/login.spec.ts", "line": 4, "column": 6,
+          "specs": [
+            {"title": "member signs in with valid credentials", "ok": true, "tags": ["@smoke"], "id": "l1", "file": "e2e/login.spec.ts", "line": 7, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]},
+            {"title": "wrong password shows an error", "ok": true, "tags": [], "id": "l2", "file": "e2e/login.spec.ts", "line": 16, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "e2e/search.spec.ts", "file": "e2e/search.spec.ts", "line": 0, "column": 0, "specs": [],
+      "suites": [
+        {
+          "title": "Catalog search", "file": "e2e/search.spec.ts", "line": 4, "column": 6,
+          "specs": [
+            {"title": "search by title lists matching books", "ok": true, "tags": [], "id": "q1", "file": "e2e/search.spec.ts", "line": 5, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]},
+            {"title": "search without matches shows a hint", "ok": true, "tags": [], "id": "q2", "file": "e2e/search.spec.ts", "line": 11, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [{"type": "skip"}], "expectedStatus": "skipped", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "skipped"}]},
+            {"title": "filter results by genre", "ok": true, "tags": [], "id": "q3", "file": "e2e/search.spec.ts", "line": 18, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "e2e/loans.spec.ts", "file": "e2e/loans.spec.ts", "line": 0, "column": 0, "specs": [],
+      "suites": [
+        {
+          "title": "Loans", "file": "e2e/loans.spec.ts", "line": 6, "column": 6,
+          "specs": [
+            {"title": "borrow an available book", "ok": true, "tags": [], "id": "n1", "file": "e2e/loans.spec.ts", "line": 7, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]},
+            {"title": "borrowing is refused at the loan limit", "ok": true, "tags": [], "id": "n2", "file": "e2e/loans.spec.ts", "line": 15, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]},
+            {"title": "renew a loan once", "ok": true, "tags": [], "id": "n3", "file": "e2e/loans.spec.ts", "line": 24, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [{"type": "fixme"}], "expectedStatus": "skipped", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "skipped"}]},
+            {"title": "renew button is visible for active loans", "ok": true, "tags": [], "id": "n4", "file": "e2e/loans.spec.ts", "line": 33, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]},
+            {"title": "renewal extends the due date", "ok": true, "tags": [], "id": "n5", "file": "e2e/loans.spec.ts", "line": 39, "column": 7,
+             "tests": [{"timeout": 30000, "annotations": [], "expectedStatus": "passed", "projectId": "chromium", "projectName": "chromium", "results": [], "status": "expected"}]}
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {"expected": 0, "skipped": 0, "unexpected": 0, "flaky": 0}
+}

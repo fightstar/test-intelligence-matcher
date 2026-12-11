@@ -1,0 +1,713 @@
+{
+  "schemaVersion": "test-inventory/1",
+  "metadata": {
+    "product": "Test Intelligence Matcher",
+    "mode": "FULL",
+    "complete": true,
+    "corpusRoot": "playwright",
+    "discovery": {
+      "tool": "playwright --list --reporter=json",
+      "projects": [
+        "chromium"
+      ]
+    },
+    "note": "Synthetic fixture: tests of a fictional team task-board application, authored for the semantic accuracy regression scenarios (docs/validation/12-semantic-accuracy-corrections.md).",
+    "counts": {
+      "discovered": 12,
+      "eligible": 12,
+      "completed": 12,
+      "resolved": 10,
+      "unresolved": 2,
+      "pending": 0
+    }
+  },
+  "tests": [
+    {
+      "stableId": "e2e/search.spec.ts::Tag search::tag search finds a tagged task::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 6,
+      "suitePath": [
+        "Tag search"
+      ],
+      "title": "tag search finds a tagged task",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a task tagged 'finance', searches by that tag and checks that the task appears in the results.",
+      "steps": [
+        "api.createTask({ title: 'Pay invoices', tag: 'finance' })",
+        "boardPage.open(): navigate to /board",
+        "boardPage.searchTag('finance'): fill the searchbox 'Tag' and press Enter"
+      ],
+      "assertions": [
+        "expect(boardPage.results).toContainText('Pay invoices')"
+      ],
+      "expectedOutcomes": [
+        "The results contain the task 'Pay invoices'"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "Runs on the current board as it is: other tasks, including other tasks tagged 'finance', may exist"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "api",
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "api.createTask",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "searchTag",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "results",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/search.spec.ts::Overdue filter::overdue filter on a fresh board::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 15,
+      "suitePath": [
+        "Overdue filter"
+      ],
+      "title": "overdue filter on a fresh board",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "On a board reset to no tasks, creates one overdue and one future task, applies the Overdue filter and checks that exactly the overdue task is listed.",
+      "steps": [
+        "emptyBoard: reset the current board to no tasks and one member",
+        "api.createTask({ title: 'Renew domain', due: isoDay(-1) })",
+        "api.createTask({ title: 'Plan sprint', due: isoDay(1) })",
+        "boardPage.open(): navigate to /board",
+        "boardPage.applyFilter('Overdue'): click the button 'Overdue'"
+      ],
+      "assertions": [
+        "expect(boardPage.results.getByTestId('task-card')).toHaveCount(1)",
+        "expect(boardPage.results).toContainText('Renew domain')"
+      ],
+      "expectedOutcomes": [
+        "Exactly one task card is listed",
+        "The listed task is 'Renew domain'"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "The board holds only the two tasks created by the test (emptyBoard reset)"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "emptyBoard",
+        "api",
+        "boardPage"
+      ],
+      "helpers": [
+        "isoDay"
+      ],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "emptyBoard",
+          "role": "fixture"
+        },
+        {
+          "file": "helpers/dates.ts",
+          "symbol": "isoDay",
+          "role": "helper"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "applyFilter",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "results",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/search.spec.ts::Overdue filter::overdue filter hides a future task::chromium",
+      "file": "e2e/search.spec.ts",
+      "line": 24,
+      "suitePath": [
+        "Overdue filter"
+      ],
+      "title": "overdue filter hides a future task",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a task due in three days, applies the Overdue filter and checks that this task is not listed.",
+      "steps": [
+        "api.createTask({ title: 'Book venue', due: isoDay(3) })",
+        "boardPage.open(): navigate to /board",
+        "boardPage.applyFilter('Overdue'): click the button 'Overdue'"
+      ],
+      "assertions": [
+        "expect(boardPage.results).not.toContainText('Book venue')"
+      ],
+      "expectedOutcomes": [
+        "The future task 'Book venue' is not listed"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "Runs on the current board as it is: other tasks may exist"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "api",
+        "boardPage"
+      ],
+      "helpers": [
+        "isoDay"
+      ],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "api.createTask",
+          "role": "fixture"
+        },
+        {
+          "file": "helpers/dates.ts",
+          "symbol": "isoDay",
+          "role": "helper"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "applyFilter",
+          "role": "action"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/boards.spec.ts::Board members::add members to a board::chromium",
+      "file": "e2e/boards.spec.ts",
+      "line": 5,
+      "suitePath": [
+        "Board members"
+      ],
+      "title": "add members to a board",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "On a board reset to one member, invites three people and checks that the board has four members.",
+      "steps": [
+        "emptyBoard: reset the current board to no tasks and one member",
+        "boardPage.open(): navigate to /board",
+        "boardPage.invite('ana@example.invalid')",
+        "boardPage.invite('ben@example.invalid')",
+        "boardPage.invite('cy@example.invalid')"
+      ],
+      "assertions": [
+        "expect(boardPage.members).toHaveCount(4)"
+      ],
+      "expectedOutcomes": [
+        "The board lists four members"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "The board starts with one member, the signed-in user (emptyBoard reset)"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "emptyBoard",
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "emptyBoard",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "invite",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "members",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/boards.spec.ts::Board members::member limit message::chromium",
+      "file": "e2e/boards.spec.ts",
+      "line": 13,
+      "suitePath": [
+        "Board members"
+      ],
+      "title": "member limit message",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "On a board reset to 10 members, invites an eleventh person and checks the limit message.",
+      "steps": [
+        "fullBoard: reset the current board to no tasks and 10 members",
+        "boardPage.open(): navigate to /board",
+        "boardPage.invite('eleven@example.invalid')"
+      ],
+      "assertions": [
+        "expect(boardPage.limitMessage).toHaveText('Member limit reached')"
+      ],
+      "expectedOutcomes": [
+        "The message 'Member limit reached' is shown"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "The board has exactly 10 members (fullBoard reset)"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "fullBoard",
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "fullBoard",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "invite",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "limitMessage",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/boards.spec.ts::New board::new board shows the default columns::chromium",
+      "file": "e2e/boards.spec.ts",
+      "line": 21,
+      "suitePath": [
+        "New board"
+      ],
+      "title": "new board shows the default columns",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a board and checks that its column titles are exactly To do, Doing and Done, in that order.",
+      "steps": [
+        "boardPage.createBoard('Launch'): open /boards/new, fill 'Board name', click 'Create'"
+      ],
+      "assertions": [
+        "expect(boardPage.columns).toHaveText(['To do', 'Doing', 'Done'])"
+      ],
+      "expectedOutcomes": [
+        "The column titles are exactly 'To do', 'Doing', 'Done' (an array toHaveText matches the full list of column titles)"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "createBoard",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "columns",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/boards.spec.ts::New board::new board has a Done column::chromium",
+      "file": "e2e/boards.spec.ts",
+      "line": 26,
+      "suitePath": [
+        "New board"
+      ],
+      "title": "new board has a Done column",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a board and checks that a Done column is visible.",
+      "steps": [
+        "boardPage.createBoard('Retro'): open /boards/new, fill 'Board name', click 'Create'"
+      ],
+      "assertions": [
+        "expect(boardPage.column('Done')).toBeVisible()"
+      ],
+      "expectedOutcomes": [
+        "A column titled 'Done' is visible"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "createBoard",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "column",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/tasks.spec.ts::Tasks::deleted task disappears from the board::chromium",
+      "file": "e2e/tasks.spec.ts",
+      "line": 6,
+      "suitePath": [
+        "Tasks"
+      ],
+      "title": "deleted task disappears from the board",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a task, deletes it and checks that no card with its title remains on the board.",
+      "steps": [
+        "api.createTask({ title: 'Old notes' })",
+        "boardPage.open(): navigate to /board",
+        "boardPage.deleteTask('Old notes'): open the task, click 'Delete', click 'Confirm'"
+      ],
+      "assertions": [
+        "expect(boardPage.task('Old notes')).toHaveCount(0)"
+      ],
+      "expectedOutcomes": [
+        "No task card titled 'Old notes' remains on the board"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "api",
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "api.createTask",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "deleteTask",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "task",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/tasks.spec.ts::Tasks::deleting a task shows a confirmation::chromium",
+      "file": "e2e/tasks.spec.ts",
+      "line": 13,
+      "suitePath": [
+        "Tasks"
+      ],
+      "title": "deleting a task shows a confirmation",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a task, deletes it and checks the confirmation message.",
+      "steps": [
+        "api.createTask({ title: 'Draft agenda' })",
+        "boardPage.open(): navigate to /board",
+        "boardPage.deleteTask('Draft agenda'): open the task, click 'Delete', click 'Confirm'"
+      ],
+      "assertions": [
+        "expect(boardPage.toast).toHaveText('Task deleted')"
+      ],
+      "expectedOutcomes": [
+        "The status message 'Task deleted' is shown"
+      ],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "api",
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "api.createTask",
+          "role": "fixture"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "deleteTask",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "toast",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    },
+    {
+      "stableId": "e2e/tasks.spec.ts::Tasks::completing a task moves it to Done::chromium",
+      "file": "e2e/tasks.spec.ts",
+      "line": 20,
+      "suitePath": [
+        "Tasks"
+      ],
+      "title": "completing a task moves it to Done",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "unresolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Creates a task and hands its completion and the checks to the external helper completeAndVerify, whose code is not available.",
+      "steps": [
+        "api.createTask({ title: 'Write report' })",
+        "boardPage.open(): navigate to /board",
+        "completeAndVerify(page, 'Write report'): external helper from '@acme/taskboard-kit'; its steps are unknown"
+      ],
+      "assertions": [],
+      "expectedOutcomes": [],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "page",
+        "api",
+        "boardPage"
+      ],
+      "helpers": [
+        "completeAndVerify"
+      ],
+      "implementationTrail": [
+        {
+          "file": "fixtures.ts",
+          "symbol": "api.createTask",
+          "role": "fixture"
+        }
+      ],
+      "unresolvedDependencies": [
+        "completeAndVerify from external package '@acme/taskboard-kit': source not in the corpus; its actions and assertions are unknown. The test body has no expect call"
+      ]
+    },
+    {
+      "stableId": "e2e/tasks.spec.ts::Tasks::export the board as CSV::chromium",
+      "file": "e2e/tasks.spec.ts",
+      "line": 26,
+      "suitePath": [
+        "Tasks"
+      ],
+      "title": "export the board as CSV",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "unresolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "Opens the board and hands the CSV export and its checks to the external helper exportAndCheckCsv, whose code is not available.",
+      "steps": [
+        "boardPage.open(): navigate to /board",
+        "exportAndCheckCsv(page): external helper from '@acme/taskboard-kit'; its steps are unknown"
+      ],
+      "assertions": [],
+      "expectedOutcomes": [],
+      "preconditions": [
+        "Signed in as an editor of the current board through the chromium project's storageState '.auth/editor.json' (the file must already hold a signed-in editor session; no setup project creates it)",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "page",
+        "boardPage"
+      ],
+      "helpers": [
+        "exportAndCheckCsv"
+      ],
+      "implementationTrail": [
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "open",
+          "role": "action"
+        }
+      ],
+      "unresolvedDependencies": [
+        "exportAndCheckCsv from external package '@acme/taskboard-kit': source not in the corpus; its actions and assertions are unknown. The test body has no expect call"
+      ]
+    },
+    {
+      "stableId": "e2e/tasks.spec.ts::Viewer::viewer cannot edit a task::chromium",
+      "file": "e2e/tasks.spec.ts",
+      "line": 35,
+      "suitePath": [
+        "Viewer"
+      ],
+      "title": "viewer cannot edit a task",
+      "project": "chromium",
+      "tags": [],
+      "category": "product",
+      "matcherEligible": true,
+      "analysisStatus": "resolved",
+      "executionState": "enabled",
+      "executionEvidence": "No skip, fixme or fail annotation.",
+      "coverageState": "executable",
+      "summary": "As a viewer, opens an existing task and checks that no Edit button is offered.",
+      "steps": [
+        "boardPage.open(): navigate to /board",
+        "boardPage.openTask('Quarterly plan'): click the task card"
+      ],
+      "assertions": [
+        "expect(boardPage.editButton).toHaveCount(0)"
+      ],
+      "expectedOutcomes": [
+        "No Edit button is shown to the viewer"
+      ],
+      "preconditions": [
+        "Signed in as a viewer of the current board: the 'Viewer' describe sets test.use({ storageState: '.auth/viewer.json' }), which must hold a signed-in session of a user with the viewer role",
+        "Application running at baseURL http://localhost:5310 with the test endpoints under /test-api",
+        "A task titled 'Quarterly plan' already exists on the current board; the test does not create it"
+      ],
+      "pageObjects": [
+        "BoardPage"
+      ],
+      "fixtures": [
+        "boardPage"
+      ],
+      "helpers": [],
+      "implementationTrail": [
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "openTask",
+          "role": "action"
+        },
+        {
+          "file": "pages/board-page.ts",
+          "symbol": "editButton",
+          "role": "locator"
+        }
+      ],
+      "unresolvedDependencies": []
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "expected-verdicts/1",
+  "approval": {
+    "status": "approved",
+    "approvedBy": "project owner",
+    "date": "2026-12-09",
+    "note": "All seven proposed verdicts accepted by the project owner on 2026-12-09; unchanged from the proposal."
+  },
+  "verdicts": {
+    "jira:TB-2:req:ac-1": "partial",
+    "jira:TB-5:req:ac-1": "covered",
+    "jira:TB-8:req:ac-1": "partial",
+    "jira:TB-8:req:ac-2": "covered",
+    "jira:TB-11:req:ac-1": "covered",
+    "jira:TB-14:req:ac-1": "indeterminate",
+    "jira:TB-17:req:desc-1": "uncovered"
+  },
+  "summary": {
+    "requirements": 7,
+    "covered": 3,
+    "partial": 2,
+    "uncovered": 1,
+    "indeterminate": 1,
+    "pending": 0,
+    "failed": 0
+  },
+  "exitCode": 2
+}

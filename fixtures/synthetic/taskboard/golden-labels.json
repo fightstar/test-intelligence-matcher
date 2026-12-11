@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "golden-labels/3",
+  "approval": {
+    "status": "approved",
+    "approvedBy": "project owner",
+    "date": "2026-12-09",
+    "note": "Proposed by the author on 2026-12-08 and reviewed by the project owner on 2026-12-09 (fixtures/synthetic/taskboard/REVIEW.md). All seven requirement-level verdicts accepted. Decisions: TB-8 ac-1 'add members to a board' changed from supporting to rejected (a different scenario below the member limit); TB-2 exclusion of untagged tasks is not an expected outcome; TB-8 ac-2 array toHaveText confirmed as exact count, text and order over a page-wide column-title locator; TB-17 desc-1 out-1 keeps the temporal constraint 'Every Monday'."
+  },
+  "requirements": {
+    "jira:TB-2:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/search.spec.ts::Tag search::tag search finds a tagged task::chromium": {
+          "classification": "partial",
+          "testQuote": "boardPage.searchTag('finance'): fill the searchbox 'Tag' and press Enter",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(boardPage.results).toContainText('Pay invoices')"
+            }
+          ],
+          "gaps": [
+            "Shows one tagged task in the results; does not show that every task with the tag is listed (the board may hold other tagged tasks)."
+          ],
+          "rationale": "One example of a universal outcome."
+        }
+      }
+    },
+    "jira:TB-5:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/search.spec.ts::Overdue filter::overdue filter on a fresh board::chromium": {
+          "classification": "full",
+          "testQuote": "emptyBoard: reset the current board to no tasks and one member",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(boardPage.results).toContainText('Renew domain')"
+            },
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(boardPage.results.getByTestId('task-card')).toHaveCount(1)"
+            }
+          ],
+          "gaps": [],
+          "rationale": "The board holds exactly one overdue and one future task; the overdue task is listed and the count of one shows the other is hidden."
+        },
+        "e2e/search.spec.ts::Overdue filter::overdue filter hides a future task::chromium": {
+          "classification": "partial",
+          "testQuote": "boardPage.applyFilter('Overdue'): click the button 'Overdue'",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(boardPage.results).not.toContainText('Book venue')"
+            }
+          ],
+          "gaps": [
+            "Shows that one future task is hidden on an uncontrolled board; does not show that all other tasks are hidden.",
+            "Does not assert that the overdue tasks are listed."
+          ],
+          "rationale": "One example of an exclusive outcome."
+        }
+      }
+    },
+    "jira:TB-8:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/boards.spec.ts::Board members::add members to a board::chromium": {
+          "classification": "rejected",
+          "testQuote": null,
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Invites members well below the limit (one to four members) and asserts that they are added: a different scenario with the opposite expected behavior from the eleventh-member limit. Owner decision 2026-12-09 (rule 8)."
+        },
+        "e2e/boards.spec.ts::Board members::member limit message::chromium": {
+          "classification": "partial",
+          "testQuote": "fullBoard: reset the current board to no tasks and 10 members",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-2",
+              "assertionQuote": "expect(boardPage.limitMessage).toHaveText('Member limit reached')"
+            }
+          ],
+          "gaps": [
+            "Does not assert that the eleventh member is not added."
+          ],
+          "rationale": "Asserts the message at the limit but not the absence of the new member."
+        }
+      }
+    },
+    "jira:TB-8:req:ac-2": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/boards.spec.ts::New board::new board shows the default columns::chromium": {
+          "classification": "full",
+          "testQuote": "boardPage.createBoard('Launch'): open /boards/new, fill 'Board name', click 'Create'",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(boardPage.columns).toHaveText(['To do', 'Doing', 'Done'])"
+            }
+          ],
+          "gaps": [],
+          "rationale": "An array toHaveText matches the complete list of column titles. boardPage.columns is page.getByTestId('column-title'), a page-wide locator, so every column title on the board is matched; an extra or missing column fails the assertion."
+        },
+        "e2e/boards.spec.ts::New board::new board has a Done column::chromium": {
+          "classification": "partial",
+          "testQuote": "boardPage.createBoard('Retro'): open /boards/new, fill 'Board name', click 'Create'",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(boardPage.column('Done')).toBeVisible()"
+            }
+          ],
+          "gaps": [
+            "Checks one column; does not show that the board has exactly the three columns To do, Doing and Done."
+          ],
+          "rationale": "One of the exact values."
+        }
+      }
+    },
+    "jira:TB-11:req:ac-1": {
+      "coverageUncertainty": null,
+      "labels": {
+        "e2e/tasks.spec.ts::Tasks::deleted task disappears from the board::chromium": {
+          "classification": "full",
+          "testQuote": "boardPage.deleteTask('Old notes'): open the task, click 'Delete', click 'Confirm'",
+          "outcomeEvidence": [
+            {
+              "outcomeId": "out-1",
+              "assertionQuote": "expect(boardPage.task('Old notes')).toHaveCount(0)"
+            }
+          ],
+          "gaps": [],
+          "rationale": "Asserts the absence of the deleted task."
+        },
+        "e2e/tasks.spec.ts::Tasks::deleting a task shows a confirmation::chromium": {
+          "classification": "supporting",
+          "testQuote": "boardPage.deleteTask('Draft agenda'): open the task, click 'Delete', click 'Confirm'",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "Deletes a task but asserts only the confirmation message."
+        }
+      }
+    },
+    "jira:TB-14:req:ac-1": {
+      "coverageUncertainty": "Whether completeAndVerify checks the completion date cannot be seen.",
+      "labels": {
+        "e2e/tasks.spec.ts::Tasks::completing a task moves it to Done::chromium": {
+          "classification": "uncertain",
+          "testQuote": "completeAndVerify(page, 'Write report'): external helper from '@acme/taskboard-kit'; its steps are unknown",
+          "outcomeEvidence": [],
+          "gaps": [],
+          "rationale": "The hidden helper completes the task, the behavior this requirement is about; what it asserts cannot be seen."
+        }
+      }
+    },
+    "jira:TB-17:req:desc-1": {
+      "coverageUncertainty": "No candidate asserts that each board member receives a digest email every Monday.",
+      "labels": {}
+    }
+  }
+}

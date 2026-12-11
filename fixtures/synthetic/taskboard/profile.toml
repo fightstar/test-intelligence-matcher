@@ -1,0 +1,20 @@
+# Profile for the synthetic taskboard fixture (semantic accuracy regression scenarios). Paths are relative to this file.
+
+[project]
+name = "Synthetic taskboard"
+
+[tests]
+corpus_root = "playwright"
+non_product_projects = []
+excluded_paths = []
+external_skip_list = ""
+
+[matcher]
+requirements_inventory = "requirements-inventory.json"
+test_inventory = "test-inventory.json"
+output_dir = "../../../runs"
+top_k = 20
+k1 = 1.5
+b = 0.75
+adapter = "golden"
+golden_labels = "golden-labels.json"

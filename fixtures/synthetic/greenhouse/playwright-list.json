@@ -1,0 +1,216 @@
+{
+ "config": {
+  "rootDir": "playwright",
+  "projects": [
+   {
+    "id": "setup",
+    "name": "setup",
+    "testDir": "."
+   },
+   {
+    "id": "chromium",
+    "name": "chromium",
+    "testDir": "."
+   }
+  ]
+ },
+ "suites": [
+  {
+   "title": "auth.setup.ts",
+   "file": "auth.setup.ts",
+   "line": 0,
+   "column": 0,
+   "specs": [
+    {
+     "title": "sign in as gardener",
+     "ok": true,
+     "tags": [],
+     "id": "s1",
+     "file": "auth.setup.ts",
+     "line": 3,
+     "column": 7,
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "setup",
+       "projectName": "setup",
+       "results": [],
+       "status": "expected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "tests/beds.spec.ts",
+   "file": "tests/beds.spec.ts",
+   "line": 0,
+   "column": 0,
+   "specs": [],
+   "suites": [
+    {
+     "title": "Beds",
+     "file": "tests/beds.spec.ts",
+     "line": 4,
+     "column": 6,
+     "specs": [
+      {
+       "title": "a new bed appears in the list",
+       "ok": true,
+       "tags": [
+        "@case:bed-add"
+       ],
+       "id": "b1",
+       "file": "tests/beds.spec.ts",
+       "line": 5,
+       "column": 7,
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "chromium",
+         "projectName": "chromium",
+         "results": [],
+         "status": "expected"
+        }
+       ]
+      },
+      {
+       "title": "an archived bed leaves the list",
+       "ok": true,
+       "tags": [
+        "@case:bed-archive"
+       ],
+       "id": "b2",
+       "file": "tests/beds.spec.ts",
+       "line": 12,
+       "column": 7,
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "chromium",
+         "projectName": "chromium",
+         "results": [],
+         "status": "expected"
+        }
+       ]
+      },
+      {
+       "title": "an empty bed name is refused",
+       "ok": true,
+       "tags": [],
+       "id": "b3",
+       "file": "tests/beds.spec.ts",
+       "line": 20,
+       "column": 7,
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "chromium",
+         "projectName": "chromium",
+         "results": [],
+         "status": "expected"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "tests/experimental-sensors.spec.ts",
+   "file": "tests/experimental-sensors.spec.ts",
+   "line": 0,
+   "column": 0,
+   "specs": [
+    {
+     "title": "the humidity chart renders",
+     "ok": true,
+     "tags": [],
+     "id": "e1",
+     "file": "tests/experimental-sensors.spec.ts",
+     "line": 3,
+     "column": 7,
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "chromium",
+       "projectName": "chromium",
+       "results": [],
+       "status": "expected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "tests/watering.spec.ts",
+   "file": "tests/watering.spec.ts",
+   "line": 0,
+   "column": 0,
+   "specs": [],
+   "suites": [
+    {
+     "title": "Watering",
+     "file": "tests/watering.spec.ts",
+     "line": 4,
+     "column": 6,
+     "specs": [
+      {
+       "title": "watering is disabled without a bed",
+       "ok": true,
+       "tags": [
+        "@case:water-empty"
+       ],
+       "id": "w1",
+       "file": "tests/watering.spec.ts",
+       "line": 5,
+       "column": 7,
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "chromium",
+         "projectName": "chromium",
+         "results": [],
+         "status": "expected"
+        }
+       ]
+      },
+      {
+       "title": "the rain sensor pauses watering",
+       "ok": true,
+       "tags": [],
+       "id": "w2",
+       "file": "tests/watering.spec.ts",
+       "line": 11,
+       "column": 7,
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "chromium",
+         "projectName": "chromium",
+         "results": [],
+         "status": "expected"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": []
+}
