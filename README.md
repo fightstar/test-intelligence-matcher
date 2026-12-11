@@ -47,6 +47,10 @@ the Coverage Report.
 - **The read scope is not a sandbox.** The agents are instructed which files they may read, and
   `check-test-batch` rejects out-of-scope references afterwards. What an agent can actually open is
   decided by the host environment's permissions.
+  ReadScope checks the supplied path, intermediate symlink paths and the resolved target before
+  reading or hashing. Sensitive patterns use case-insensitive matching. Concurrent replacement of
+  a file or parent directory can race the check and open. Use host filesystem permissions to enforce
+  access where paths can be changed by an untrusted process.
 
 ## How it works
 

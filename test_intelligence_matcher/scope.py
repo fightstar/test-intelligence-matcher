@@ -14,10 +14,12 @@ everywhere. Source references in inventories are portable:
 
 from __future__ import annotations
 
-import os
+import stat
+from collections import deque
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
+from unicodedata import normalize
 
 from .config import Profile
 
@@ -27,6 +29,7 @@ class ScopeDecision:
     kind: str  # corpus, dependency, denied, outside
     reference: str | None
     reason: str
+    path: Path | None = None
 
     @property
     def allowed(self) -> bool:
@@ -35,66 +38,165 @@ class ScopeDecision:
 
 def _portable(relative: str) -> bool:
     parts = PurePosixPath(relative).parts
-    return bool(relative) and not relative.startswith("/") and ".." not in parts and ":" not in relative
+    return (bool(relative) and not relative.startswith("/") and ".." not in parts
+            and ":" not in relative and "\\" not in relative)
+
+
+def _fold(value: str) -> str:
+    return normalize("NFD", value.casefold())
 
 
 def is_sensitive(relative: str, patterns: tuple[str, ...]) -> str | None:
-    """The first sensitive pattern matching a root-relative POSIX path, or None."""
-    candidates = (relative, "/" + relative)
+    """Match root-relative POSIX paths, including case and Unicode spelling aliases."""
+    folded = _fold(relative)
     for pattern in patterns:
-        if any(fnmatchcase(c, pattern) for c in candidates):
-            return pattern
-        if pattern.startswith("**/") and fnmatchcase(relative, pattern[3:]):
-            return pattern
+        for spelling, glob in ((relative, pattern), (folded, _fold(pattern))):
+            if fnmatchcase(spelling, glob) or fnmatchcase("/" + spelling, glob):
+                return pattern
+            if glob.startswith("**/") and fnmatchcase(spelling, glob[3:]):
+                return pattern
     return None
+
+
+def _relative(path: Path, root: Path) -> Path | None:
+    """Find a containing root, verifying case aliases against the filesystem."""
+    for prefix in (path, *path.parents):
+        if str(prefix) == str(root):
+            return Path(*path.parts[len(prefix.parts):])
+        if _fold(str(prefix)) == _fold(str(root)):
+            try:
+                if prefix.samefile(root):
+                    return Path(*path.parts[len(prefix.parts):])
+            except FileNotFoundError:
+                continue
+    return None
+
+
+def _path_views(path: Path) -> tuple[Path, list[Path]]:
+    """Resolve components and retain each intermediate spelling with its pending suffix."""
+    path = path.absolute()
+    current = Path(path.anchor).resolve(strict=True)
+    pending = deque((part, False) for part in path.parts[1:])
+    views = []
+    missing = False
+    links = 0
+    while pending:
+        name, required = pending.popleft()
+        entry = current / name
+        views.append(entry.joinpath(*(part for part, _ in pending)))
+        if missing:
+            if name == "..":
+                raise FileNotFoundError(entry)
+            current = entry
+            continue
+        try:
+            info = entry.lstat()
+        except FileNotFoundError:
+            if required or name == "..":
+                raise
+            missing = True
+            current = entry
+            continue
+
+        # Windows junctions also redirect traversal and expose a target via readlink().
+        tag = getattr(info, "st_reparse_tag", 0)
+        junction = tag and tag == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", 0)
+        if stat.S_ISLNK(info.st_mode) or junction:
+            links += 1
+            if links > 40:
+                raise RuntimeError("too many symbolic links")
+            link = entry.readlink()
+            if link.anchor:
+                absolute = current / link
+                if not absolute.is_absolute():
+                    raise ValueError("ambiguous link target")
+                current = Path(absolute.anchor).resolve(strict=True)
+                link = Path(*absolute.parts[1:])
+            # A missing original suffix is allowed for diagnostics. A missing link target is not.
+            pending.extendleft((part, True) for part in reversed(link.parts))
+        else:
+            if pending and not stat.S_ISDIR(info.st_mode):
+                raise NotADirectoryError(entry)
+            current = entry.resolve(strict=True)
+
+    # Check that expanding the links agrees with native traversal for an existing path.
+    if not missing and not path.samefile(current):
+        raise ValueError("path resolution changed during authorization")
+    return current, views
 
 
 class ReadScope:
     def __init__(self, profile: Profile):
         tests = profile.tests
-        self.corpus = Path(tests.corpus_root or profile.path.parent).resolve()
-        self.roots = {root.name: root.path.resolve() for root in tests.dependency_roots}
+        # The profile loader resolves these paths relative to the profile file.
+        self.corpus = tests.corpus_root or profile.path.parent
+        self.roots = {root.name: root.path for root in tests.dependency_roots}
         self.patterns = tests.sensitive_paths
+        self._declared = {None: profile.path.parent / tests.corpus_root_declared}
+        self._declared.update((root.name, profile.path.parent / root.declared)
+                              for root in tests.dependency_roots)
 
     def classify(self, path: str | Path) -> ScopeDecision:
-        target = Path(os.path.abspath(path))
-        # Dependency roots first: a root may lie inside the corpus folder and still be named explicitly.
-        for name, root in sorted(self.roots.items()):
-            if target == root:
-                relative = root.name if root.is_file() or not root.exists() else ""
-                if relative and (pattern := is_sensitive(relative, self.patterns)):
-                    return ScopeDecision("denied", None, f"matches sensitive pattern {pattern}")
-                return ScopeDecision("dependency", f"@{name}", f"dependency root '{name}'")
-            if root in target.parents:
-                relative = target.relative_to(root).as_posix()
-                if pattern := is_sensitive(relative, self.patterns):
-                    return ScopeDecision("denied", None, f"matches sensitive pattern {pattern}")
-                return ScopeDecision("dependency", f"@{name}/{relative}", f"inside dependency root '{name}'")
-        if target == self.corpus or self.corpus in target.parents:
-            relative = target.relative_to(self.corpus).as_posix() if target != self.corpus else "."
-            if relative != "." and (pattern := is_sensitive(relative, self.patterns)):
-                return ScopeDecision("denied", None, f"matches sensitive pattern {pattern}")
-            return ScopeDecision("corpus", relative, "inside corpus_root")
+        return self._classify(Path(path))
+
+    def _classify(self, path: Path, selected: Path | None = None) -> ScopeDecision:
+        roots = [*sorted(self.roots.items()), (None, self.corpus)]
+        try:
+            target, views = _path_views(path)
+            matches = []
+            for name, root in roots:
+                relative = _relative(target, root)
+                if relative is None:
+                    continue
+                directory = root.is_dir()
+                if relative.parts and not directory:
+                    continue
+                matches.append((name, root, relative))
+                declared = self._declared[name]
+                if name is not None and not directory:
+                    for basename in (declared.name, root.name):
+                        if pattern := is_sensitive(basename, self.patterns):
+                            return ScopeDecision("denied", None, f"matches sensitive pattern {pattern}")
+                if str(declared) != str(root):
+                    declared_target, declared_views = _path_views(declared / relative)
+                    views.extend((*declared_views, declared_target))
+
+            for view in dict.fromkeys((*views, target)):
+                for _, root in roots:
+                    relative = _relative(view, root)
+                    if relative is not None and relative.parts:
+                        if pattern := is_sensitive(relative.as_posix(), self.patterns):
+                            return ScopeDecision("denied", None, f"matches sensitive pattern {pattern}")
+            if selected is not None and not any(str(root) == str(selected) for _, root, _ in matches):
+                return ScopeDecision("outside", None, "outside the selected read root")
+            if matches:
+                name, _, relative = matches[0]
+                if name is None:
+                    return ScopeDecision("corpus", relative.as_posix(), "inside corpus_root", target)
+                if not relative.parts:
+                    return ScopeDecision("dependency", f"@{name}", f"dependency root '{name}'", target)
+                return ScopeDecision("dependency", f"@{name}/{relative.as_posix()}",
+                                     f"inside dependency root '{name}'", target)
+        except (OSError, RuntimeError, ValueError):
+            return ScopeDecision("outside", None, "could not resolve or authorize path")
         return ScopeDecision("outside", None, "outside corpus_root and every dependency root")
 
     def resolve(self, reference: str) -> Path:
-        """The file a portable source reference points to. Raises ValueError when it leaves the scope."""
+        """Return the checked path for a portable reference."""
         if not isinstance(reference, str) or not reference:
             raise ValueError("empty source reference")
         if reference.startswith("@"):
             name, _, relative = reference[1:].partition("/")
             if name not in self.roots:
                 raise ValueError(f"unknown dependency root '@{name}'")
-            if not relative:
-                return self.roots[name]
-            if not _portable(relative):
+            root = self.roots[name]
+            if relative and not _portable(relative):
                 raise ValueError(f"non-portable path in reference '{reference}'")
-            path = self.roots[name] / relative
         else:
-            if not _portable(reference):
+            root, relative = self.corpus, reference
+            if not _portable(relative):
                 raise ValueError(f"non-portable corpus path '{reference}'")
-            path = self.corpus / reference
-        decision = self.classify(path)
-        if not decision.allowed:
+        decision = self._classify(root / relative, selected=root)
+        if decision.path is None:
             raise ValueError(f"reference '{reference}' is not readable: {decision.reason}")
-        return path
+        return decision.path

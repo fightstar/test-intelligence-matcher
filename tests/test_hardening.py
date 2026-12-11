@@ -5,6 +5,7 @@ Scenarios use the fictional greenhouse fixture (fixtures/synthetic/greenhouse), 
 
 from __future__ import annotations
 
+import errno
 import json
 import shutil
 import tempfile
@@ -209,6 +210,188 @@ class ReadScopeTests(unittest.TestCase):
                                str(self.gh.dir / "shared" / "release-skips.json")]), 0)
         self.assertEqual(main(["read-scope", "--profile", profile,
                                str(self.gh.dir / "playwright" / "state" / "gardener.json")]), 1)
+
+    def symlink(self, link, target, *, directory=False):
+        try:
+            link.symlink_to(target, target_is_directory=directory)
+        except (NotImplementedError, OSError) as exc:
+            if isinstance(exc, NotImplementedError) or exc.errno in (
+                errno.EACCES, errno.EPERM, errno.ENOSYS, errno.ENOTSUP
+            ) or getattr(exc, "winerror", None) == 1314:
+                self.skipTest(f"filesystem does not permit symlinks: {exc}")
+            raise
+        return link
+
+    def add_dependency_roots(self, **roots):
+        path = self.gh.dir / "profile.toml"
+        profile = path.read_text(encoding="utf-8")
+        declarations = "".join(f'{name} = "{value}"\n' for name, value in roots.items())
+        path.write_text(profile.replace("[tests.dependency_roots]\n",
+                                        "[tests.dependency_roots]\n" + declarations), encoding="utf-8")
+        self.scope = ReadScope(self.gh.profile)
+        return path
+
+    def test_parent_directory_alias_preserves_corpus_and_dependency(self):
+        import contextlib
+        import io
+
+        from unittest.mock import patch
+
+        temp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        alias = self.symlink(temp / "alias", self.gh.dir.resolve(), directory=True)
+        for relative, kind, reference in (
+            ("playwright/pages/planner-page.ts", "corpus", "pages/planner-page.ts"),
+            ("shared/release-skips.json", "dependency", "@release_skips"),
+        ):
+            with self.subTest(relative=relative):
+                path = alias / relative
+                decision = self.scope.classify(path)
+                self.assertEqual((decision.kind, decision.reference), (kind, reference))
+                self.assertEqual(decision.path, (self.gh.dir / relative).resolve())
+                out = io.StringIO()
+                with (contextlib.redirect_stdout(out),
+                      patch("test_intelligence_matcher.cli.sha256_file", wraps=sha256_file) as hash_file):
+                    self.assertEqual(main(["read-scope", "--profile", str(alias / "profile.toml"), str(path)]), 0)
+                hash_file.assert_called_once_with(decision.path)
+                self.assertIn(f"\tsha256={sha256_file(decision.path)}\tlines=", out.getvalue())
+
+    def test_symlink_escape_and_parent_traversal_are_outside(self):
+        corpus = self.scope.corpus
+        outside = self.gh.dir.resolve() / "outside"
+        (outside / "child").mkdir(parents=True)
+        (outside / "base.ts").write_text("outside", encoding="utf-8")
+        alias = self.symlink(corpus / "jump", outside / "child", directory=True)
+        file_alias = self.symlink(corpus / "copy.ts", outside / "base.ts")
+        (corpus / "base.ts").write_text("inside", encoding="utf-8")
+        for path in (file_alias, alias / ".." / "base.ts"):
+            with self.subTest(path=path):
+                decision = self.scope.classify(path)
+                self.assertEqual(decision.kind, "outside")
+                self.assertIsNone(decision.path)
+
+    def test_sensitive_symlinks_are_denied_before_any_file_read(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+
+        corpus = self.scope.corpus
+        safe = corpus / "pages" / "planner-page.ts"
+        aliases = (self.symlink(corpus / "public.txt", corpus / ".env"),
+                   self.symlink(corpus / ".env.alias", safe))
+        profile = self.gh.dir / "profile.toml"
+        for alias in aliases:
+            with self.subTest(alias=alias.name):
+                self.assertEqual(self.scope.classify(alias).kind, "denied")
+                with self.assertRaisesRegex(ValueError, "sensitive"):
+                    self.scope.resolve(alias.name)
+
+        notes = self.gh.dir / "notes.json"
+        write_json(notes, {"schemaVersion": batches.NOTES_SCHEMA, "entries": [
+            dict.fromkeys(batches.NOTE_FIELDS) | {"source": alias.name} for alias in aliases
+        ]})
+        out = io.StringIO()
+        with (contextlib.redirect_stdout(out), patch.object(Path, "read_text", side_effect=AssertionError),
+              patch("test_intelligence_matcher.cli.sha256_file", side_effect=AssertionError),
+              patch("test_intelligence_matcher.batches.sha256_file", side_effect=AssertionError)):
+            self.assertEqual(main(["read-scope", "--profile", str(profile), *map(str, aliases)]), 1)
+            errors = batches.check_notes(self.scope, notes)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all("sensitive" in error for error in errors))
+        self.assertNotIn("sha256=", out.getvalue())
+        self.assertNotIn("lines=", out.getvalue())
+
+    def test_dependency_references_cannot_leave_their_selected_root(self):
+        self.add_dependency_roots(pages="playwright/pages", helpers="playwright/fixtures")
+        pages = self.scope.roots["pages"]
+        target = self.scope.roots["helpers"] / "base.ts"
+        alias = self.symlink(pages / "jump.ts", target)
+        self.assertEqual(self.scope.classify(alias).reference, "@helpers/base.ts")
+        with self.assertRaisesRegex(ValueError, "selected read root"):
+            self.scope.resolve("@pages/jump.ts")
+        safe_alias = self.symlink(pages / "alias.ts", pages / "planner-page.ts")
+        self.assertEqual(self.scope.resolve("@pages/alias.ts"), safe_alias.resolve())
+
+    def test_overlapping_roots_and_bare_sensitive_file_are_denied(self):
+        self.add_dependency_roots(state="playwright/state", env="playwright/.env")
+        self.assertEqual(self.scope.classify(self.scope.corpus / "state" / "gardener.json").kind, "denied")
+        self.assertEqual(self.scope.classify(self.scope.corpus / ".env").kind, "denied")
+        for reference in ("@state/gardener.json", "@env"):
+            with self.subTest(reference=reference), self.assertRaisesRegex(ValueError, "sensitive"):
+                self.scope.resolve(reference)
+
+    def test_directory_root_names_are_excluded_from_sensitive_patterns(self):
+        profile = self.gh.dir / "profile.toml"
+        corpus = self.scope.corpus.rename(self.gh.dir.resolve() / "secret-project")
+        config = profile.read_text(encoding="utf-8").replace(
+            'corpus_root = "playwright"', 'corpus_root = "secret-project"')
+        profile.write_text(config, encoding="utf-8")
+        dependency = self.gh.dir.resolve() / "credential-samples"
+        dependency.mkdir()
+        (dependency / "sample.json").write_text("{}", encoding="utf-8")
+        self.add_dependency_roots(samples="credential-samples")
+
+        for path, kind, reference in (
+            (corpus / "pages" / "planner-page.ts", "corpus", "pages/planner-page.ts"),
+            (dependency / "sample.json", "dependency", "@samples/sample.json"),
+            (corpus / ".env", "denied", None),
+        ):
+            with self.subTest(path=path):
+                decision = self.scope.classify(path)
+                self.assertEqual((decision.kind, decision.reference), (kind, reference))
+
+    def test_chained_symlinks_cannot_hide_a_restricted_intermediate_path(self):
+        import contextlib
+        import io
+
+        corpus = self.scope.corpus
+        # These targets are allowed directly. The routes through sensitive names are denied.
+        self.symlink(corpus / ".env.link", Path("pages") / "planner-page.ts")
+        file_alias = self.symlink(corpus / "public.txt", Path(".env.link"))
+        self.symlink(corpus / ".auth", Path("pages"), directory=True)
+        folder_alias = self.symlink(corpus / "public", Path(".auth"), directory=True)
+        paths = (file_alias, folder_alias / "planner-page.ts")
+        self.assertEqual(self.scope.classify(corpus / "pages" / "planner-page.ts").kind, "corpus")
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(self.scope.classify(path).kind, "denied")
+                with self.assertRaisesRegex(ValueError, "sensitive"):
+                    self.scope.resolve(path.relative_to(corpus).as_posix())
+        self.add_dependency_roots(published="playwright/public.txt")
+        with self.assertRaisesRegex(ValueError, "sensitive"):
+            self.scope.resolve("@published")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["read-scope", "--profile", str(self.gh.dir / "profile.toml"),
+                                   *map(str, paths)]), 1)
+        self.assertNotIn("sha256=", out.getvalue())
+        self.assertNotIn("lines=", out.getvalue())
+
+    def test_case_alias_of_sensitive_file_is_denied(self):
+        alias = self.scope.corpus / ".ENV"
+        if not alias.is_file() or not alias.samefile(self.scope.corpus / ".env"):
+            self.skipTest("filesystem uses case-sensitive lookup")
+        self.assertEqual(self.scope.classify(alias).kind, "denied")
+        with self.assertRaisesRegex(ValueError, "sensitive"):
+            self.scope.resolve(".ENV")
+
+    def test_file_dependency_does_not_authorize_siblings_or_descendants(self):
+        file = self.scope.resolve("@release_skips")
+        sibling = file.with_name("another.json")
+        sibling.write_text("{}", encoding="utf-8")
+        self.assertEqual(self.scope.classify(sibling).kind, "outside")
+        for reference in ("@release_skips/child", "@release_skips/../another.json", r"@release_skips/..\another.json"):
+            with self.subTest(reference=reference), self.assertRaises(ValueError):
+                self.scope.resolve(reference)
+
+    def test_unresolvable_symlinks_fail_closed(self):
+        corpus = self.scope.corpus
+        dangling = self.symlink(corpus / "dangling", corpus / "missing")
+        loop = self.symlink(corpus / "loop", corpus / "loop")
+        for link in (dangling, loop):
+            with self.subTest(link=link.name):
+                self.assertEqual(self.scope.classify(link).kind, "outside")
+                with self.assertRaisesRegex(ValueError, "could not resolve"):
+                    self.scope.resolve(link.name)
 
 
 class ExecutionConditionContractTests(unittest.TestCase):

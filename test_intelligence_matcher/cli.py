@@ -57,10 +57,11 @@ def _batch_command(args, profile) -> int:
             for path in args.paths:
                 decision = scope.classify(path)
                 facts = ""
-                if decision.allowed and Path(path).is_file():
+                checked = decision.path
+                if checked is not None and checked.is_file():
                     # What a dependency note needs: the file's SHA-256 and its line count.
-                    lines = len(Path(path).read_text(encoding="utf-8", errors="replace").splitlines())
-                    facts = f"\tsha256={sha256_file(Path(path))}\tlines={lines}"
+                    lines = len(checked.read_text(encoding="utf-8", errors="replace").splitlines())
+                    facts = f"\tsha256={sha256_file(checked)}\tlines={lines}"
                 print(f"{decision.kind}\t{decision.reference or '-'}\t{decision.reason}\t{path}{facts}")
                 if not decision.allowed:
                     worst = EXIT_FAILURE
