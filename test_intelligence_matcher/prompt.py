@@ -165,7 +165,7 @@ def request_digest(request: dict) -> str:
 
 
 def render_prompt(request: dict) -> str:
-    """Text for a live model: instructions, requirement and candidates (without test IDs)."""
+    """Text for a host agent: instructions, requirement and candidates (without test IDs)."""
     payload = {"requirement": request["requirement"], "candidates": request["candidates"]}
     return (
         f"{INSTRUCTIONS}\n\nOutput schema:\n{json.dumps(RESPONSE_SCHEMA, indent=2)}\n\n"

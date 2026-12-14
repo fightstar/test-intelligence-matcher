@@ -147,7 +147,6 @@ def execute_run(
     max_new: int | None = None,
     requirement_ids: list[str] | None = None,
     adjudicator: Adjudicator | None = None,
-    live: bool = False,
 ) -> RunOutcome:
     error = _check_run_name(run_name)
     if error:
@@ -155,12 +154,6 @@ def execute_run(
     if max_new is not None and max_new < 1:
         return RunOutcome(EXIT_FAILURE, "--max-new must be a positive integer")
     m = profile.matcher
-    # Live mode is never implicit: a live adapter needs --live, and --live needs a live adapter.
-    if m.live and not live:
-        return RunOutcome(EXIT_FAILURE, f"adapter '{m.adapter}' sends requests to an external, possibly billed "
-                                        "service; start the run with --live to authorize it")
-    if live and not m.live:
-        return RunOutcome(EXIT_FAILURE, f"--live was given, but adapter '{m.adapter}' is not a live adapter")
     limits = [n for n in (max_new, m.max_calls_per_invocation) if n is not None]
     max_new = min(limits) if limits else None
     try:
@@ -272,7 +265,7 @@ def _execute_locked(run_dir, identity, identity_digest, selection, tests, retrie
                 "adapter": receipt["adapter"], "model": receipt["model"], "attempt": receipt["attempt"],
                 "completion": receipt["completion"],
                 **{k: receipt["metadata"].get(k) for k in
-                   ("requestId", "stopReason", "usage", "durationMs", "rateLimitRetries")},
+                   ("requestId", "stopReason", "usage", "durationMs")},
             },
         }
         name = f"{entry['index']:04d}.json"
@@ -305,7 +298,7 @@ def _execute_locked(run_dir, identity, identity_digest, selection, tests, retrie
             if not retry_interrupted and not resend_safe:
                 stop_message = (
                     f"{requirement.stable_id}: a request was in flight when the run stopped and its outcome "
-                    f"is unknown ({entry['attempts']} attempt(s) possibly billed). It was not resent. "
+                    f"is unknown ({entry['attempts']} attempt(s) recorded). It was not resent. "
                     "Use --resume --retry-interrupted to authorize resending."
                 )
                 run.log(f"stop: ambiguous in-flight request for {requirement.stable_id}")
@@ -354,7 +347,7 @@ def _execute_locked(run_dir, identity, identity_digest, selection, tests, retrie
             run.log(f"failure {requirement.stable_id}: {exc}")
             stop_message = f"{requirement.stable_id}: adjudicator failure: {exc}"
             break
-        # The response is persisted before it is validated, so a crash never loses a billed answer.
+        # The response is persisted before it is validated, so a crash does not lose an answer.
         receipt = {
             "schemaVersion": RECEIPT_SCHEMA, "requirementId": requirement.stable_id,
             "requestDigest": rdigest, "attempt": entry["attempts"], "adapter": response.adapter,

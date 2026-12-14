@@ -18,7 +18,6 @@ Playwright project (list reporter JSON) ──► Test Inventory agent ───
                                → run directory (identity, checkpoint, receipts, results, failures,
                                  report.json, report.md, run.log)
 Adjudicator seam: host AI agent through files (primary, ADR-26) | golden-label replay (offline)
-                  | Anthropic Messages API adapter (optional, live, run --live only)
 evaluate: finished run + approved expected verdicts → evaluation.json / evaluation.md (sends nothing)
 ```
 
@@ -26,7 +25,7 @@ evaluate: finished run + approved expected verdicts → evaluation.json / evalua
 |---|---|---|---|---|
 | Requirements Inventory | LLM agent following `agents/requirements-inventory.agent.md` | Profile `[tracker]`, Jira via MCP | `requirements-inventory.json` / `.md` | Run the agent; check with `validate-requirements` |
 | Test Inventory | LLM agent following `agents/test-inventory.agent.md` (FULL: one fresh context per batch where the host supports sub-agents) | Profile `[tests]`, Playwright list JSON, test sources inside the read scope | `test-inventory.json` / `.md` | `discover-tests`, `plan-test-batches`, run the agent per batch, `check-test-batch`, `assemble-tests`, `validate-tests` |
-| Matcher engine | `python -m test_intelligence_matcher` | Profile `[matcher]` (and `[anthropic]` for live runs), both inventories, adjudicator | Run directory, reports, evaluation | `retrieve`, `run`, `pending`, `submit`, `status`, `report`, `evaluate` |
+| Matcher engine | `python -m test_intelligence_matcher` | Profile `[matcher]`, both inventories, adjudicator | Run directory, reports, evaluation | `retrieve`, `run`, `pending`, `submit`, `status`, `report`, `evaluate` |
 
 Separation rule: code does only deterministic work (discovery plumbing, validation, retrieval,
 aggregation, persistence). Semantic fields come only from the model. Verdicts come only from code.
@@ -39,7 +38,7 @@ aggregation, persistence). Semantic fields come only from the model. Verdicts co
 | Load and gates | `inventory.py` | Schema identifiers, required fields, unique stable IDs, boolean eligibility, consistency rules (an unresolved test names its unresolved dependencies), declared counts equal actual counts, inventory marked complete (also checked when `metadata` is empty) |
 | Retrieval | `bm25.py`, `retrieval.py` | Okapi BM25 (k1 = 1.5, b = 0.75) over all matcher-eligible tests; tokens `[^\W_]+`, case-folded, no camelCase splitting, no stemming; distinct query terms; ties broken by stable ID; strict TOP-K (default 20), zero-score candidates included. Cut-off diagnostics (read-only): score at rank K, next score, tests below K within 95% of the rank-K score (`nearCutoff`), query terms found in no test |
 | Request | `prompt.py` | One request per requirement; candidates labelled `C01…` with title, suite path, project, states, summary, steps, assertions, test-level outcome summaries (`testOutcomeSummaries`), preconditions, helpers and unresolved dependencies; the requirement's inventory-owned expected outcomes with their IDs; fixed instructions (`adjudication-prompt/6`) and strict output schema; request digest |
-| Adjudication | `adjudicators.py`, `agent_exchange.py`, `anthropic_adapter.py` | `Adjudicator` protocol; `AdjudicatorResponse` carries the raw text, the actual model, a completion status (`complete`, `truncated`, `refused`, `incomplete`, `malformed`) and provider-neutral metadata (request ID, stop reason, usage, call time). `AgentExchangeAdjudicator` (primary, ADR-26) writes each prompt to the run directory for a host AI agent and returns the answer stored with `submit`; while no answer exists it raises `ResponsePending` and the requirement stays `pending`. `GoldenReplayAdjudicator` replays human-approved labels. `AnthropicAdjudicator` (loaded only for a live run) sends the prompt to the Messages API with structured output; all provider details stay in its module (ADR-24) |
+| Adjudication | `adjudicators.py`, `agent_exchange.py` | `Adjudicator` protocol; `AdjudicatorResponse` carries the raw text, the actual model, a completion status (`complete`, `truncated`, `refused`, `incomplete`, `malformed`) and provider-neutral metadata (request ID, stop reason, usage, call time). `AgentExchangeAdjudicator` (primary, ADR-26) writes each prompt to the run directory for a host AI agent and returns the answer stored with `submit`; while no answer exists it raises `ResponsePending` and the requirement stays `pending`. `GoldenReplayAdjudicator` replays human-approved labels. |
 | Validation | `validation.py` | Strict schema; every candidate classified exactly once; evidence references only the requirement's outcome IDs, each at most once per candidate; verbatim quotes; per-outcome assertion evidence; positive gate; gap rules; a confirmed gap may not accompany a `full` candidate; malformed values are errors, never exceptions |
 | Aggregation | `aggregate.py` | Verdicts computed by code (see below) |
 | Durability | `durability.py`, `run.py` | Atomic writes with retries on transient Windows lock errors, OS run lock (also taken by `report` and `evaluate`), run directory created by renaming a staged directory that already holds identity and checkpoint, in-flight marker before each call, receipt (with completion and metadata) persisted before validation, no automatic resend of ambiguous requests, resume only with identical identity, per-invocation call limit |
@@ -129,9 +128,8 @@ Partial results from different tests are never combined into `covered`.
 The identity digest covers: inventory file hashes and modes, contract identifiers (inventories, checkpoint,
 result), engine source hashes, prompt version, output schema,
 selection (ordered requirement IDs), retrieval parameters and adapter identity (including the golden
-label file hash, or the live adapter's model, endpoint, API version, output limit, effort and provider
-schema digest; never credentials). Operational options (`--max-new`, `--retry-interrupted`, `--live`,
-`max_calls_per_invocation`, timeouts, rate-limit retries) are not part of identity.
+label file hash in replay mode or the file-exchange protocol in agent mode). Operational options
+(`--max-new`, `--retry-interrupted`, `max_calls_per_invocation`) are not part of identity.
 
 - A new run refuses to reuse an existing run directory. Every command that addresses a run checks its name.
 - `--resume` requires an identical identity. A checkpoint or result in an older format is refused
@@ -140,16 +138,12 @@ schema digest; never credentials). Operational options (`--max-new`, `--retry-in
 - An `in_flight` entry with a stored receipt is validated from the receipt, never resent.
 - An `in_flight` entry without a receipt, or a failure whose request may have been sent, is
   **ambiguous**. It is resent only with `--retry-interrupted`, and the attempt counter records
-  every potentially billed attempt.
+  each adjudication attempt.
 - A failure known not to have been sent is retried on resume.
 - The agent adapter only reads files (`resend_safe`): an interrupted call is repeated on `--resume`
   without `--retry-interrupted`. A requirement awaiting an answer stays `pending` and is not an attempt.
   `submit` stores an answer under the run lock and refuses a second one. An answer stored for another
   request digest is a failure that was not sent.
-- A live adapter maps provider failures to these states: rejections before processing (4xx, 429/529
-  after bounded retries, refused connections) are not sent; timeouts, resets, 5xx and unreadable answers
-  are ambiguous. Redirects are never followed, so the key cannot be forwarded.
-
 ### Exit codes
 
 `0` complete, all verdicts determinate · `1` input, profile, lock, checkpoint or adjudicator failure ·
@@ -164,7 +158,7 @@ submit ──► agent/responses/NNNN.json                    (JSON object only;
 run --resume ──► receipt → validation → aggregation → result → report
 ```
 
-The prompt file is exactly the text the API adapter sends (`render_prompt`: instructions, output schema,
+The prompt file contains the text produced by `render_prompt` (instructions, output schema,
 requirement, candidates without test IDs). The host agent never sees test IDs, labels, expected
 verdicts or other results through the exchange, and never assigns a verdict. Procedure for the agent:
 `docs/agent-instructions.md`.
@@ -173,8 +167,7 @@ verdicts or other results through the exchange, and never assigns a verdict. Pro
 
 One TOML file per target project (`profiles/example.toml`): `[project]`, `[tracker]` (read by the
 Requirements Inventory agent), `[tests]` (read by the Test Inventory agent and `discover-tests`) and
-`[matcher]` (read by the engine). A live adapter reads its own table (`[anthropic]`); the API key is
-never in the profile but in the environment variable it names (`docs/live-adjudication.md`).
+`[matcher]` (read by the engine). Select `agent` for file-based adjudication or `golden` for offline replay.
 
 ## Decisions
 

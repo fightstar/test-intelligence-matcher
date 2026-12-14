@@ -1,7 +1,7 @@
 """Evaluation of a finished run against human-approved expected verdicts (provider-neutral).
 
 The expected verdicts and golden labels are read only here, after the run. Nothing in this module is used
-while a run adjudicates, so the labels cannot influence a live request.
+while a run adjudicates, so the labels cannot influence adjudication.
 """
 
 from __future__ import annotations
@@ -160,7 +160,7 @@ def build_evaluation(report: dict, expected: dict[str, str], *, golden: dict | N
                   "totalTokens": sum(usage.get(k, 0) for k in USAGE_KEYS),
                   "responses": responses, "attempts": report["run"].get("adjudicatorAttempts"),
                   "responsesNotComplete": usage.get("notComplete", 0),
-                  "rateLimitRetries": usage.get("rateLimitRetries", 0), "models": usage.get("models", [])},
+                  "models": usage.get("models", [])},
         "duration": {"providerMs": usage.get("durationMs", 0),
                      "providerMsPerResponse": round(usage.get("durationMs", 0) / responses) if responses else None,
                      "runLogSpanSeconds": run_log_span},
@@ -200,7 +200,7 @@ def render_evaluation(ev: dict) -> str:
           or ["- none"]), "",
         "## Usage", "",
         f"- Responses {u['responses']}, attempts {u['attempts']}, not complete {u['responsesNotComplete']}, "
-        f"rate-limit retries {u['rateLimitRetries']}, models {', '.join(u['models']) or 'n/a'}",
+        f"models {', '.join(u['models']) or 'n/a'}",
         f"- Tokens: input {u['input_tokens']}, output {u['output_tokens']}, cache write "
         f"{u['cache_creation_input_tokens']}, cache read {u['cache_read_input_tokens']}, total {u['totalTokens']}",
         f"- Provider time {d['providerMs'] / 1000:.1f} s"

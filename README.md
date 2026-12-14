@@ -200,13 +200,6 @@ The procedure is in [`docs/agent-instructions.md`](docs/agent-instructions.md).
   validation configuration, **not a product requirement**. Other models and efforts have not been
   evaluated.
 
-### Optional: Anthropic API adapter
-
-`adapter = "anthropic"` sends each prompt directly to the Anthropic Messages API, for unattended
-automation. It needs an API key in an environment variable and the `--live` flag on every `run`. It is
-billed per request. It was built from the documented API contract and tested only against recorded
-responses: **no live request has been made.** See [`docs/live-adjudication.md`](docs/live-adjudication.md).
-
 ### Golden replay
 
 `adapter = "golden"` replays human-approved labels instead of asking a model. It is offline, free and
@@ -224,7 +217,6 @@ anything new, so it cannot analyze a real project.
 | `npx playwright test --list` on a real project | **Validated once** (real-project pilot) |
 | Codex and other agent environments | Supported by design (same instructions and files); **not validated** |
 | Other models or effort levels | Not evaluated |
-| Anthropic API adapter (`--live`) | Tested offline only; never called |
 | Installing the package with `pip` | Not supported in 0.1.0 (see Installation) |
 
 ## Installation and prerequisites
@@ -237,7 +229,7 @@ that checkout, the folder that contains `test_intelligence_matcher/`. There is n
 | Engine, synthetic demo, tests | Python 3.12 or later. No third-party packages |
 | Requirements Inventory | An agent environment with a read-only Jira MCP server (for example the Atlassian MCP server) connected to your Jira site |
 | Test Inventory | Node.js and the target project's installed Playwright dependencies (`npx playwright test --list` must work in it) |
-| Adjudication | An AI coding agent environment (primary), or an Anthropic API key (optional) |
+| Adjudication | An AI agent environment for file-based adjudication |
 
 Check the setup:
 
@@ -313,8 +305,7 @@ profile, inventories and runs. Copy [`profiles/example.toml`](profiles/example.t
 |---|---|---|
 | `[tracker]` | Requirements Inventory agent | `site`, `cloud_id`, `project_key`, optional team filter, issue hierarchy, done statuses, `sample_roots`, `evidence_fields` (summary, description, acceptance criteria field) |
 | `[tests]` | Test Inventory agent, `discover-tests` | `corpus_root` (folder with `playwright.config.ts`), `non_product_projects`, `included_paths`, `excluded_paths`, `sensitive_paths`, `external_skip_list`, `[tests.dependency_roots]` |
-| `[matcher]` | Engine | Inventory paths, `output_dir`, `top_k` (20), `k1` (1.5), `b` (0.75), `adapter` (`agent`, `golden` or `anthropic`) |
-| `[anthropic]` | Live adapter only | `model`, `api_key_env` (the key itself is never in the profile) |
+| `[matcher]` | Engine | Inventory paths, `output_dir`, `top_k` (20), `k1` (1.5), `b` (0.75), `adapter` (`agent` or `golden`) |
 
 Only Jira is supported as the tracker. Credentials, `.env` files, keys and authentication state are
 never read: built-in sensitive patterns deny them in addition to `sensitive_paths`. Run
@@ -459,7 +450,7 @@ All commands start with `python -m test_intelligence_matcher`.
 | `check-dependency-notes --profile P NOTES...` | Check dependency notes against the current source |
 | `assemble-tests --profile P --manifest M --out O` | Assemble the checked batches into one validated test inventory |
 | `retrieve --profile P --out O [--requirements IDS]` | BM25 rankings and cut-off diagnostics; sends nothing; never overwrites |
-| `run --profile P --run-name N [--resume] [--retry-interrupted] [--max-new K] [--requirements IDS] [--live]` | Durable, resumable matching run. `--live` is required for, and only accepted with, a live adapter |
+| `run --profile P --run-name N [--resume] [--retry-interrupted] [--max-new K] [--requirements IDS]` | Durable, resumable matching run |
 | `pending --profile P --run-name N [--json]` | Agent adapter: prompts awaiting an answer |
 | `submit --profile P --run-name N --requirement ID --response FILE [--agent LABEL]` | Agent adapter: store one JSON answer; final once stored |
 | `status --profile P --run-name N` | Run state |
@@ -504,8 +495,7 @@ These are the main ones; the full list is in [`docs/limitations.md`](docs/limita
 - Requirements with incomplete expected outcomes stay `indeterminate` until a person completes them.
 - The adjudication sub-agent's isolation and the Test Inventory read scope rely on the host environment
   and the agent following its instructions.
-- Only Jira and Playwright (TypeScript) are supported. The Anthropic API adapter has never been called
-  live.
+- Inventory support covers Jira and Playwright (TypeScript).
 
 ## Privacy and data handling
 
@@ -514,8 +504,7 @@ These are the main ones; the full list is in [`docs/limitations.md`](docs/limita
 - The `.gitignore` of this project excludes `runs/` and `runtime/`, but a workspace inside the checkout
   could still be committed by mistake.
 - The agents never create, edit or transition Jira issues, and never modify test code.
-- No credentials are stored in profiles. The optional live adapter reads its API key from an environment
-  variable and redacts it from errors.
+- Matcher adjudication uses local files. The host agent manages its own model access and credentials.
 
 ## Project documentation
 
@@ -523,7 +512,6 @@ These are the main ones; the full list is in [`docs/limitations.md`](docs/limita
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | Components, engine stages, rules, identity and resume |
 | [`docs/agent-instructions.md`](docs/agent-instructions.md) | Procedure for the host AI agent |
-| [`docs/live-adjudication.md`](docs/live-adjudication.md) | Optional Anthropic API adapter |
 | [`docs/design-decisions.md`](docs/design-decisions.md) | Design decisions |
 | [`docs/limitations.md`](docs/limitations.md) | Known limitations |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |

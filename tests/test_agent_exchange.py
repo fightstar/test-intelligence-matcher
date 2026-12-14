@@ -295,13 +295,6 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(h.submit(rid, agent=" ").exit_code, EXIT_FAILURE)
         self.assertEqual(h.submit(rid, name="../a").exit_code, EXIT_FAILURE)
 
-    def test_agent_adapter_is_not_live(self):
-        h = AgentHarness(self)
-        outcome = h.run(live=True)
-        self.assertEqual(outcome.exit_code, EXIT_FAILURE)
-        self.assertIn("is not a live adapter", outcome.message)
-        self.assertFalse(h.ws.run_dir("a").exists())
-
     def test_command_line_workflow(self):
         h = AgentHarness(self)
         out, err = io.StringIO(), io.StringIO()

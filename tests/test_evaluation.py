@@ -27,11 +27,11 @@ def fake_report(actual: dict, *, usage=None, extra_rows=()) -> dict:
                          "reasons": reasons, "validationErrors": ["candidates[0] bad"] if verdict == "invalid" else [],
                          "candidates": []})
     rows.extend(extra_rows)
-    return {"run": {"name": "r", "identityDigest": "0" * 64, "adapter": "anthropic", "configuredModel": "m",
+    return {"run": {"name": "r", "identityDigest": "0" * 64, "adapter": "scripted", "configuredModel": "m",
                     "complete": False, "adjudicatorAttempts": 9,
                     "usage": usage or {"responses": 2, "input_tokens": 3_000_000, "output_tokens": 500_000,
                                        "cache_creation_input_tokens": 0, "cache_read_input_tokens": 10,
-                                       "durationMs": 9000, "rateLimitRetries": 1, "notComplete": 1,
+                                       "durationMs": 9000, "notComplete": 1,
                                        "models": ["m-snapshot"]}},
             "results": rows}
 

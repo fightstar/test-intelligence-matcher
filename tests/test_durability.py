@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+from dataclasses import replace
 from unittest import mock
 
 from test_intelligence_matcher import durability
@@ -200,6 +201,54 @@ class ResumeTests(unittest.TestCase):
         result = read_json(self.ws.run_dir("r") / "results" / "0001.json")
         self.assertEqual(result["verdict"], "indeterminate")
         self.assertIn("invalid-response", result["reasons"])
+
+    def test_incomplete_receipts_cannot_produce_a_verdict(self):
+        for completion in ("truncated", "refused"):
+            with self.subTest(completion=completion):
+                adjudicator = self.adjudicator()
+                adjudicate = adjudicator.adjudicate
+
+                def incomplete(request):
+                    return replace(adjudicate(request), completion=completion,
+                                   metadata={"stopReason": completion, "requestId": "local-response",
+                                             "usage": {"input_tokens": 50}})
+
+                name = f"answer-{completion}"
+                with mock.patch.object(adjudicator, "adjudicate", side_effect=incomplete):
+                    self.run_with(adjudicator, name=name, max_new=1)
+                report = read_json(self.ws.run_dir(name) / "report.json")
+                row = report["results"][0]
+                self.assertEqual(row["verdict"], "indeterminate")
+                self.assertTrue(any(reason.startswith(f"response-not-complete: {completion}")
+                                    for reason in row["reasons"]))
+                self.assertEqual(row["adjudication"]["requestId"], "local-response")
+                self.assertEqual(report["run"]["usage"]["input_tokens"], 50)
+
+    def test_incompatible_receipt_stops_resume_without_readjudication(self):
+        self.run_with(self.adjudicator(), max_new=1)
+        directory = self.ws.run_dir("r")
+        checkpoint = self.checkpoint()
+        rid = checkpoint["order"][0]
+        checkpoint["entries"][rid].update(state="in_flight", result=None)
+        atomic_write_json(directory / "checkpoint.json", checkpoint)
+        receipt_path = directory / "receipts" / "0001.json"
+        receipt = read_json(receipt_path)
+        receipt["schemaVersion"] = "receipt/1"
+        atomic_write_json(receipt_path, receipt)
+
+        resumed = self.adjudicator()
+        outcome = self.run_with(resumed, resume=True)
+        self.assertEqual(outcome.exit_code, EXIT_FAILURE)
+        self.assertIn("incompatible run", outcome.message)
+        self.assertEqual(resumed.calls, [])
+
+    def test_profile_call_limit_caps_golden_replay(self):
+        profile = self.ws.dir / "profile.toml"
+        with profile.open("a", encoding="utf-8") as handle:
+            handle.write("\nmax_calls_per_invocation = 2\n")
+        outcome = execute_run(self.ws.profile, run_name="r", max_new=5)
+        self.assertEqual(outcome.exit_code, EXIT_ATTENTION)
+        self.assertIn("after 2 call(s)", outcome.message)
 
     def test_invalid_run_name(self):
         outcome = self.run_with(self.adjudicator(), name="../escape")

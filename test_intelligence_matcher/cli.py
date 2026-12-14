@@ -165,11 +165,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--run-name", required=True)
     p.add_argument("--resume", action="store_true", help="Continue an existing run with identical identity")
     p.add_argument("--retry-interrupted", action="store_true",
-                   help="Authorize resending requests whose outcome is unknown (may be billed again)")
+                   help="Authorize resending requests whose outcome is unknown")
     p.add_argument("--max-new", type=int, help="Maximum number of adjudicator calls in this invocation")
     p.add_argument("--requirements", help="Comma-separated requirement stable IDs (part of run identity)")
-    p.add_argument("--live", action="store_true",
-                   help="Authorize a live adapter to send requests to its external, possibly billed service")
 
     p = sub.add_parser("pending", help="Agent adapter: list prompts awaiting a response (requirement ID, file)")
     p.add_argument("--profile", required=True)
@@ -255,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "run":
         outcome = execute_run(
             profile, run_name=args.run_name, resume=args.resume, retry_interrupted=args.retry_interrupted,
-            max_new=args.max_new, requirement_ids=_ids(args.requirements), live=args.live,
+            max_new=args.max_new, requirement_ids=_ids(args.requirements),
         )
     elif args.command == "evaluate":
         prices = {key: value for key, value in (

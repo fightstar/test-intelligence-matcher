@@ -46,8 +46,8 @@ SCOPE_STATEMENT = (
 
 
 def usage_totals(results: list[dict]) -> dict:
-    """Usage summed over the adjudications that returned a response. Durations are provider call times."""
-    totals = {"responses": 0, **{k: 0 for k in USAGE_KEYS}, "durationMs": 0, "rateLimitRetries": 0,
+    """Usage summed over the adjudications that returned a response. Durations are those reported with the responses."""
+    totals = {"responses": 0, **{k: 0 for k in USAGE_KEYS}, "durationMs": 0,
               "notComplete": 0, "models": []}
     for result in results:
         adjudication = result.get("adjudication")
@@ -58,7 +58,6 @@ def usage_totals(results: list[dict]) -> dict:
         for key in USAGE_KEYS:
             totals[key] += usage.get(key) or 0
         totals["durationMs"] += adjudication.get("durationMs") or 0
-        totals["rateLimitRetries"] += adjudication.get("rateLimitRetries") or 0
         if adjudication.get("completion") != "complete":
             totals["notComplete"] += 1
         model = adjudication.get("model")
@@ -131,7 +130,7 @@ def render_markdown(report: dict) -> str:
         f"- Complete: {'yes' if run['complete'] else 'no'}",
         *[f"- Adjudication: {u['responses']} response(s), {run['adjudicatorAttempts']} attempt(s), models "
           f"{', '.join(u['models']) or 'n/a'}, tokens in {u['input_tokens']} / out {u['output_tokens']}, "
-          f"provider time {u['durationMs'] / 1000:.1f} s, not complete {u['notComplete']}"
+          f"reported response time {u['durationMs'] / 1000:.1f} s, not complete {u['notComplete']}"
           for u in [run["usage"]]],
         f"- Scope: {report['scope']['statement']}",
         *[f"- Inventory modes: requirements {m.get('requirements')}, tests {m.get('tests')}"

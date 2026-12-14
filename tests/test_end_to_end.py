@@ -109,7 +109,7 @@ class CliTests(unittest.TestCase):
 
     def test_bad_profile(self):
         ws = Workspace(self)
-        (ws.dir / "profile.toml").write_text("[matcher]\nadapter = 'live'\n", encoding="utf-8")
+        (ws.dir / "profile.toml").write_text("[matcher]\nadapter = 'unsupported'\n", encoding="utf-8")
         code, text = cli("status", "--profile", str(ws.dir / "profile.toml"), "--run-name", "x")
         self.assertEqual(code, EXIT_FAILURE)
         self.assertIn("profile error", text)

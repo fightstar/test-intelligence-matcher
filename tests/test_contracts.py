@@ -80,7 +80,6 @@ class AgentContractTests(unittest.TestCase):
         self.assertEqual(profile.matcher.top_k, 20)
         self.assertEqual(profile.tests.non_product_projects, ("setup",))
         self.assertEqual(profile.matcher.adapter, "agent")  # agent-based execution is the primary scenario
-        self.assertFalse(profile.matcher.live)
 
     def test_agent_evaluation_profile_has_no_label_access(self):
         from test_intelligence_matcher.config import load_profile

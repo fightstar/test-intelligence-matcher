@@ -7,12 +7,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-# golden: replay of approved labels. agent: a host AI agent answers through files (ADR-26), the primary
-# scenario. anthropic: optional direct API calls (ADR-24).
-SUPPORTED_ADAPTERS = ("golden", "agent", "anthropic")
-# Adapters that contact an external, possibly billed service. They run only with `run --live` and need
-# `matcher.max_calls_per_invocation`. Their settings live in a profile table named after the adapter.
-LIVE_ADAPTERS = ("anthropic",)
+SUPPORTED_ADAPTERS = ("golden", "agent")
 
 
 class ProfileError(Exception):
@@ -30,11 +25,6 @@ class MatcherSettings:
     adapter: str
     golden_labels: Path | None
     max_calls_per_invocation: int | None = None
-    adapter_settings: dict | None = None  # the profile table named after a live adapter, e.g. [anthropic]
-
-    @property
-    def live(self) -> bool:
-        return self.adapter in LIVE_ADAPTERS
 
 
 # Files that no agent may read, whatever the read scope: credentials, authentication state and generated
@@ -139,13 +129,6 @@ def load_profile(path: str | Path) -> Profile:
     if max_calls is not None and (isinstance(max_calls, bool) or not isinstance(max_calls, int)
                                   or not 1 <= max_calls <= 100_000):
         raise ProfileError("matcher.max_calls_per_invocation must be an integer between 1 and 100000")
-    adapter_settings = None
-    if adapter in LIVE_ADAPTERS:
-        if max_calls is None:
-            raise ProfileError(f"matcher.max_calls_per_invocation is required for the live adapter '{adapter}'")
-        adapter_settings = data.get(adapter)
-        if not isinstance(adapter_settings, dict):
-            raise ProfileError(f"[{adapter}] table is required for the live adapter '{adapter}'")
     k1 = _number(m, "k1", "matcher", 1.5)
     b = _number(m, "b", "matcher", 0.75)
     if k1 < 0 or not 0 <= b <= 1:
@@ -160,7 +143,6 @@ def load_profile(path: str | Path) -> Profile:
         adapter=adapter,
         golden_labels=rel(golden) if isinstance(golden, str) and golden else None,
         max_calls_per_invocation=max_calls,
-        adapter_settings=dict(adapter_settings) if adapter_settings is not None else None,
     )
 
     t = data.get("tests", {})

@@ -149,28 +149,6 @@ Report.
   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` for long inventory runs. A hung sub-agent then blocks the host,
   so enforce an external timeout.
 
-## Live API adapter
-
-- **Never exercised against the real API.**
-  - The Anthropic adapter (ADR-24) was built from the provider's documented contract and tested only
-    against recorded responses. No billable request has been made.
-  - The first live request may still reveal a contract mismatch. For example, a rejected response schema
-    would be an HTTP 400, recorded as not sent.
-- **Semantic accuracy of a live model is unknown.** Only an evaluation against human-approved labels
-  (`evaluate`) measures it, and only for the labelled dataset.
-- **One provider, non-streaming, no SDK.**
-  - It uses standard-library HTTP only. Long answers rely on `timeout_seconds`.
-  - There is no streaming, prompt caching or batch processing.
-  - Retries happen only for 429 and 529 rejections.
-- **Conservative failure mapping.** Timeouts, resets and 5xx responses are treated as possibly processed,
-  so they need `--retry-interrupted` even when the provider did not bill them.
-- **Usage covers received answers only.**
-  - Requests that failed with an unknown outcome are counted as attempts, but any usage they had is not
-    visible.
-  - Cost figures are estimates from prices given on the command line.
-- **Redaction covers the configured key.** The adapter removes the API key's value from its errors. It
-  cannot recognize other secrets, such as proxy credentials in the environment.
-
 ## Platform and tooling
 
 - **Python.** Verified only with Python 3.12.10 on Windows 11. Python 3.13 or later, Linux and macOS are

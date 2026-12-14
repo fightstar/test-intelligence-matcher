@@ -1,5 +1,4 @@
-"""Adjudicator seam. Offline: golden-label replay. Host agent: file exchange (ADR-26). Live: provider
-modules loaded on demand (ADR-24)."""
+"""Adjudicator seam. Offline: golden-label replay. Host agent: file exchange (ADR-26)."""
 
 from __future__ import annotations
 
@@ -155,10 +154,6 @@ def check_golden(data: object) -> list[str]:
 def create_adjudicator(settings) -> Adjudicator:
     if settings.adapter == "golden":
         return GoldenReplayAdjudicator(settings.golden_labels)
-    if settings.adapter == "anthropic":
-        from . import anthropic_adapter  # provider code is loaded only when a live run selects it
-
-        return anthropic_adapter.create(settings)
     if settings.adapter == "agent":
         from . import agent_exchange
 

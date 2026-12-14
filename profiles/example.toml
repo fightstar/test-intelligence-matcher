@@ -57,20 +57,7 @@ top_k = 20
 k1 = 1.5
 b = 0.75
 # "agent" (primary: your AI coding agent answers through files, no API key; docs/agent-instructions.md),
-# "golden" (offline replay of approved labels) or "anthropic" (optional direct API; needs run --live).
+# "golden" (offline replay of approved labels).
 adapter = "agent"
-# golden_labels = "golden-labels.json" # golden adapter only; the agent and live adapters never read it
-# max_calls_per_invocation = 25        # required for a live adapter: calls one `run` invocation may send
-
-# Live adapter settings, read only when matcher.adapter = "anthropic" (docs/live-adjudication.md).
-# The API key is never written here: it is read from the environment variable named by api_key_env.
-[anthropic]
-model = ""                             # required for live runs; no default model is built in
-api_key_env = "ANTHROPIC_API_KEY"
-# base_url = "https://api.anthropic.com"
-# api_version = "2026-10-21"           # anthropic-version header
-# max_tokens = 16000                   # output limit per request; a truncated answer is indeterminate
-# effort = "medium"                    # optional: low, medium, high, xhigh, max (model support varies)
-# timeout_seconds = 600
-# rate_limit_retries = 2               # bounded retries of 429 and 529 rejections
-# max_retry_wait_seconds = 60
+# golden_labels = "golden-labels.json" # golden adapter only; the agent adapter never reads it
+# max_calls_per_invocation = 25        # optional cap on adjudications per invocation

@@ -25,8 +25,7 @@ Real-project semantic accuracy has not been independently measured.
 - **Adjudication adapters:**
   - `agent` (primary): the user's AI coding agent answers prompts through files (`pending`, `submit`),
     with no API key;
-  - `golden`: offline replay of approved labels;
-  - `anthropic` (optional): the Anthropic Messages API behind `run --live`. It is tested offline only.
+  - `golden`: offline replay of approved labels.
 - **Requirements Inventory agent instructions:** Jira through a read-only MCP server; expected outcomes
   owned by the inventory (`requirements-inventory/2`).
 - **Test Inventory agent instructions** (`test-inventory/1`) with deterministic helpers:
@@ -41,9 +40,8 @@ Real-project semantic accuracy has not been independently measured.
 - **Synthetic examples:**
   - fictional library and taskboard datasets with owner-approved golden labels and expected verdicts;
   - the greenhouse hardening fixture.
-- **Tests:** 329 offline regression tests.
-- **Documentation:** README, architecture, design decisions, limitations, agent procedure and live
-  adapter guide.
+- **Tests:** Offline regression suite for the engine and supported workflows.
+- **Documentation:** README, architecture, design decisions, limitations and agent procedure.
 
 ### Known limitations
 
