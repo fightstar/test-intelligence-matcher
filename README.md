@@ -197,8 +197,8 @@ The procedure is in [`docs/agent-instructions.md`](docs/agent-instructions.md).
 - **Model and effort.** The project-local agents use `model: inherit`, and their effort is inherited
   too. They run with the model and effort of the session that starts them, so choose those for the
   session. The validation baseline used `claude-opus-5-5` at effort `high`. That is the development and
-  validation configuration, **not a product requirement**. Other models and efforts have not been
-  evaluated.
+  validation configuration, **not a product requirement**. The exact model identifier and token
+  usage for the Codex evaluation were unavailable.
 
 ### Golden replay
 
@@ -211,12 +211,13 @@ anything new, so it cannot analyze a real project.
 | Environment | Status |
 |---|---|
 | Python 3.12 (3.12.10), standard library only, on Windows 11 | **Validated:** full offline suite, CLI, clean-copy runs |
-| Python 3.11, 3.13+; Linux; macOS | Not validated. The code uses the standard library only, but nothing was run there |
+| Python 3.12.16 and 3.15.2 on macOS | **Validated locally:** full offline suite |
+| Linux | Configured in GitHub Actions. Hosted execution remains unverified |
 | Claude Code desktop app and CLI on Windows, interactive and headless (`claude -p`), with the project-local agents, `claude-opus-5-5` at effort `high` | **Validated:** synthetic evaluations; one real-project pilot |
 | Atlassian (Jira) MCP server, read-only, through the user's existing connection | **Validated once** (real-project pilot) |
 | `npx playwright test --list` on a real project | **Validated once** (real-project pilot) |
-| Codex and other agent environments | Supported by design (same instructions and files); **not validated** |
-| Other models or effort levels | Not evaluated |
+| Codex | **Validated:** file-based adjudication with existing Taskboard inventories. Agreement was 7/7 verdicts and 84/84 candidate classifications for this synthetic run |
+| Other agent environments | Use the generic file-based instructions |
 | Installing the package with `pip` | Not supported in 0.1.0 (see Installation) |
 
 ## Installation and prerequisites
@@ -513,6 +514,7 @@ These are the main ones; the full list is in [`docs/limitations.md`](docs/limita
 | [`docs/architecture.md`](docs/architecture.md) | Components, engine stages, rules, identity and resume |
 | [`docs/agent-instructions.md`](docs/agent-instructions.md) | Procedure for the host AI agent |
 | [`docs/design-decisions.md`](docs/design-decisions.md) | Design decisions |
+| [`docs/development-history.md`](docs/development-history.md) | Development history and validation results |
 | [`docs/limitations.md`](docs/limitations.md) | Known limitations |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 
