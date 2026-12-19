@@ -520,5 +520,4 @@ These are the main ones; the full list is in [`docs/limitations.md`](docs/limita
 
 ## License
 
-The MIT License has been selected. The `LICENSE` file will be added when publication is approved.
-Until then, this project is not released under any license.
+This project is licensed under the [MIT License](LICENSE).

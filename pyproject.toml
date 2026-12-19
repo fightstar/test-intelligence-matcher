@@ -7,6 +7,7 @@ name = "test-intelligence-matcher"
 version = "0.1.0"
 description = "Test Intelligence Matcher: evidence-based matching of requirements to automated Playwright tests."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.12"
 dependencies = []
 
