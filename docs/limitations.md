@@ -32,19 +32,21 @@ Report.
 - **Real-project semantic accuracy has not been measured.** One real-project trial ran the full workflow
   on one feature area (16 requirements, 89 tests). It had no approved labels, so it measured integration
   and cost, not accuracy.
-- **The synthetic evaluations are small and not blind.**
-  - The agent-based runs used small fictional datasets (10 or 11 requirements).
-  - Agreement with the approved verdicts ranged from 8/10 to 11/11, depending on the configuration.
-  - Sub-agents were not technically sandboxed.
-  - The same model family drafted the fixtures, labels, instructions and answers.
-  - Each configuration was run once, so run-to-run variation is unmeasured.
-  - These are not independent accuracy benchmarks.
+- **Synthetic agreement is specific to the evaluated datasets.**
+  - In historical Claude Code Library evaluations, verdict agreement ranged from 8/10 to 11/11
+    across configurations. The same model family drafted the fixtures, labels, instructions and
+    answers.
+  - The Codex Taskboard evaluation agreed with 7/7 requirement verdicts and 84/84 candidate
+    classifications. Each prompt was answered in a separate context, with the approved labels held
+    back until submission and verdict finalization.
+  - The examples and labels were developed during the project. Repetition was limited, and
+    run-to-run variation remains unmeasured.
 - **The synthetic gold standard has one reviewer.**
   - The golden labels and expected verdicts of the library and taskboard datasets were reviewed and
     approved by a single person.
   - They cover small fictional domains and are not gold for any real project.
-  - The taskboard dataset shares an author with the prompt rules, so agreement with it is not independent
-    evidence.
+  - The Taskboard dataset and prompt rules share an author, which limits the independence of the
+    benchmark design.
 - **Borderline evidence judgments can produce a false `covered`.**
   - In earlier synthetic runs, the adjudicator accepted one listed title as `full` evidence for "lists the
     matching books" (approved as `partial`).
@@ -61,8 +63,8 @@ Report.
     if one example stands in for "all".
 - **The `supporting`/`rejected` boundary is a judgment.**
   - Prompt rule 8 states it (ADR-27). It never changes a verdict.
-  - Some approved synthetic labels predate the rule and conflict with it, so candidate-level agreement
-    stays below 100% even when every verdict is right.
+  - In the historical restricted Claude Code Library run, five disagreements at this boundary
+    reduced candidate-level agreement while all 11 requirement verdicts agreed.
 - **The relevance of unresolved tests and opaque helpers is a judgment.**
   - Prompt rule 5 asks whether hidden code evidently performs the requirement's behavior.
   - Too broad a reading makes every opaque helper `uncertain`, which gives more `indeterminate` results.
@@ -141,18 +143,23 @@ Report.
   - The environment's `subagentTokens` figure is the final context size, not the sum over calls.
   - Answering several requests in one context would save tokens but would make isolation instruction-only.
 - **Validated environments are narrow.**
-  - Agent execution was validated only with Claude Code (desktop app and CLI, interactive and headless)
-    on Windows, with `claude-opus-5-5` at effort `high`.
-  - Codex and other agent environments follow the same files but have not been run.
-  - Other models and effort levels have not been evaluated.
+  - Historical Claude Code validation used the desktop app and CLI on Windows, including interactive
+    and headless execution, with `claude-opus-5-5` at effort `high`.
+  - Codex validation covered the Agent Exchange workflow from existing Taskboard inventories through
+    submission, resume and reporting. The exact model identifier and token consumption were
+    unavailable.
+  - See the [development history](development-history.md#confirmed-validation-results) for the scope
+    of each evaluation.
 - **A headless Claude Code host stops waiting for background work after about 10 minutes.** Set
   `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` for long inventory runs. A hung sub-agent then blocks the host,
   so enforce an external timeout.
 
 ## Platform and tooling
 
-- **Python.** Verified only with Python 3.12.10 on Windows 11. Python 3.13 or later, Linux and macOS are
-  untested.
+- **Python.** The earlier release candidate was verified on Windows 11 with Python 3.12.10. The
+  current offline suite passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2.
+- **Continuous integration.** GitHub Actions is configured for Windows, macOS and Ubuntu. Hosted
+  execution remains unverified.
 - **Source checkout only.**
   - A non-editable `pip install .` has not been validated.
   - An installed package would not include `agents/`, `schemas/`, `profiles/` or the fixtures. In such a

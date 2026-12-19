@@ -43,12 +43,18 @@ Real-project semantic accuracy has not been independently measured.
 - **Tests:** Offline regression suite for the engine and supported workflows.
 - **Documentation:** README, architecture, design decisions, limitations and agent procedure.
 
+### Validation
+
+- The earlier release candidate passed the offline suite on Windows 11 with Python 3.12.10.
+  Historical Claude Code validation covered synthetic runs and one real-project integration pilot.
+- The current offline suite passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2.
+- Codex completed file-based adjudication using existing synthetic Taskboard inventories. Agreement
+  was 7/7 requirement verdicts and 84/84 candidate classifications, with zero contract violations.
+- See the [development history](docs/development-history.md#confirmed-validation-results).
+
 ### Known limitations
 
-- Static evidence only: no test is executed. Every verdict needs human review.
+- Coverage verdicts describe static evidence and need human review.
 - `uncovered` is bounded by the configured scope and the BM25 top-K.
-- Validated only with Python 3.12 on Windows, and with Claude Code and `claude-opus-5-5` at effort
-  `high`.
-- Codex and other agent environments are supported by design but not validated.
-- Installing with `pip` is not supported: run from a source checkout.
-- See `docs/limitations.md`.
+- Run from a source checkout. Package builds and GitHub-hosted CI execution remain unverified.
+- See the [known limitations](docs/limitations.md).
