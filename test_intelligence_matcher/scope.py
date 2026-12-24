@@ -18,7 +18,7 @@ import stat
 from collections import deque
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from unicodedata import normalize
 
 from .config import Profile
@@ -72,6 +72,17 @@ def _relative(path: Path, root: Path) -> Path | None:
     return None
 
 
+def _link_anchor(target: PurePath) -> str:
+    # Windows readlink returns the substitute name. Resolve ordinary drive roots
+    # like the profile loader, retaining every component for sensitive checks.
+    anchor = target.anchor
+    if isinstance(target, PureWindowsPath) and anchor.startswith("\\\\?\\"):
+        drive = anchor[4:]
+        if len(drive) == 3 and drive[0].isascii() and drive[0].isalpha() and drive[1:] == ":\\":
+            return drive
+    return anchor
+
+
 def _path_views(path: Path) -> tuple[Path, list[Path]]:
     """Resolve components and retain each intermediate spelling with its pending suffix."""
     path = path.absolute()
@@ -110,7 +121,7 @@ def _path_views(path: Path) -> tuple[Path, list[Path]]:
                 absolute = current / link
                 if not absolute.is_absolute():
                     raise ValueError("ambiguous link target")
-                current = Path(absolute.anchor).resolve(strict=True)
+                current = Path(_link_anchor(absolute)).resolve(strict=True)
                 link = Path(*absolute.parts[1:])
             # A missing original suffix is allowed for diagnostics. A missing link target is not.
             pending.extendleft((part, True) for part in reversed(link.parts))

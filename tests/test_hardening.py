@@ -231,6 +231,17 @@ class ReadScopeTests(unittest.TestCase):
         self.scope = ReadScope(self.gh.profile)
         return path
 
+    def test_windows_link_anchor_matches_profile_drive(self):
+        from pathlib import PureWindowsPath
+
+        from test_intelligence_matcher.scope import _link_anchor
+
+        for anchor in ("C:\\", "d:\\"):
+            target = PureWindowsPath("\\\\?\\" + anchor, ".auth", "file")
+            self.assertEqual(_link_anchor(target), anchor)
+        for anchor in ("\\\\?\\Volume{example}\\", "\\\\?\\UNC\\server\\share\\"):
+            self.assertEqual(_link_anchor(PureWindowsPath(anchor)), anchor)
+
     def test_parent_directory_alias_preserves_corpus_and_dependency(self):
         import contextlib
         import io
