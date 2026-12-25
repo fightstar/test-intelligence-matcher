@@ -126,15 +126,11 @@ Report.
 - **The read scope is enforced by the instructions and checked afterwards, not sandboxed.**
   - `read-scope` classifies paths, and `check-test-batch` rejects source references outside the scope or
     in sensitive files.
-  - The engine cannot see what an agent actually opened. Host permissions decide that, for example
-    `--add-dir`.
+  - The engine cannot see what an agent actually opened. Host permissions determine access.
   - The built-in sensitive patterns are deliberately broad. They also deny templates such as
     `.env.example` and any file whose name contains `secret` or `credential`.
 - **The restricted adjudication agent is validated on synthetic data only.**
-  - `.claude/agents/matcher-adjudicator.md` is the recommended mode in Claude Code. It works only in
-    sessions started in the project root.
-  - It inherits the host's model and effort, so the host must run the intended model.
-  - It cannot remove the MCP server instructions; only the host can (`--strict-mcp-config`).
+  - See the [optional Claude Code integration](../integrations/claude-code/README.md) for its isolation limits.
   - Validation still rejects contract failures, such as an empty `testQuote`.
 - **Isolation costs tokens.**
   - Each adjudication sub-agent starts with about 36k tokens of environment context (tool definitions and
@@ -150,9 +146,6 @@ Report.
     unavailable.
   - See the [development history](development-history.md#confirmed-validation-results) for the scope
     of each evaluation.
-- **A headless Claude Code host stops waiting for background work after about 10 minutes.** Set
-  `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` for long inventory runs. A hung sub-agent then blocks the host,
-  so enforce an external timeout.
 
 ## Platform and tooling
 

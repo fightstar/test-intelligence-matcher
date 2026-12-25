@@ -65,8 +65,7 @@ The initial release candidate included a direct Anthropic API adapter alongside 
 Exchange and Golden Replay. The provider-specific adapter was removed in `307cd6c`. The current engine
 supports `agent` and `golden`. With Agent Exchange, the host handles model access and writes an answer to
 each prompt. The CLI exposes pending requests, stores each submission once and resumes the run through
-the shared validation and reporting path. Claude Code uses thin project-local wrappers around generic
-instructions. Codex uses the same file contract. See the [agent workflow](agent-instructions.md).
+the shared validation and reporting path. Claude Code can use [optional wrappers](../integrations/claude-code/README.md) around generic instructions. Codex uses the same file contract. See the [agent workflow](agent-instructions.md).
 
 Development reduced overhead by giving each adjudicator one prompt and restricting the Claude Code
 adjudicator to Read and Write. Inventory instructions reuse source analysis, write records once, and use
