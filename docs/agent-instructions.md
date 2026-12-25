@@ -7,6 +7,8 @@ using the user's existing agent environment. They do not depend on a particular 
 The user gives you a profile file (`<profile>`) whose `[matcher] adapter` is `"agent"`, and a run name
 (`<run>`). Run every command from the project root (the folder that contains `test_intelligence_matcher`).
 
+For setup and resume examples see the [user guide](user-guide.md) and [CLI reference](cli-reference.md).
+
 ## Your role
 
 The engine retrieves candidate tests, writes one prompt per requirement, validates your answers and

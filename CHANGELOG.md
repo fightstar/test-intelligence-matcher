@@ -33,7 +33,7 @@ Real-project semantic accuracy has not been independently measured.
   - resumable FULL batches (`plan-test-batches`, `test-batches`, `test-batch`, `check-test-batch`,
     `check-dependency-notes`, `assemble-tests`);
   - per-test execution conditions.
-- **Claude Code project-local agent types:** `requirements-inventory`, `test-inventory` and the
+- **Optional [Claude Code wrappers](integrations/claude-code/README.md) for local activation:** `requirements-inventory`, `test-inventory` and the
   restricted `matcher-adjudicator` (Read and Write only). Model and effort are inherited from the
   session.
 - **`evaluate`:** compares a run with human-approved expected verdicts after the fact.
@@ -47,7 +47,8 @@ Real-project semantic accuracy has not been independently measured.
 
 - The earlier release candidate passed the offline suite on Windows 11 with Python 3.12.10.
   Historical Claude Code validation covered synthetic runs and one real-project integration pilot.
-- The current offline suite passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2.
+- All six jobs passed on [main at 51f3b33](https://github.com/fightstar/test-intelligence-matcher/actions/runs/51695508376)
+  with 305 tests discovered per job and one expected case-sensitive alias skip in each Ubuntu job.
 - Codex completed file-based adjudication using existing synthetic Taskboard inventories. Agreement
   was 7/7 requirement verdicts and 84/84 candidate classifications, with zero contract violations.
 - See the [development history](docs/development-history.md#confirmed-validation-results).
@@ -56,5 +57,5 @@ Real-project semantic accuracy has not been independently measured.
 
 - Coverage verdicts describe static evidence and need human review.
 - `uncovered` is bounded by the configured scope and the BM25 top-K.
-- Run from a source checkout. Package builds and GitHub-hosted CI execution remain unverified.
+- Run from a source checkout. Package builds and live discovery and delegation of relocated wrappers remain unverified.
 - See the [known limitations](docs/limitations.md).
