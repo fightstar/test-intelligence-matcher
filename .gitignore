@@ -19,4 +19,5 @@ runtime/
 *.pem
 *.key
 .claude/settings.local.json
+/.claude/agents/
 .claude/projects/

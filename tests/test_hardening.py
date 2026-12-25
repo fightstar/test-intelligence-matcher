@@ -716,7 +716,7 @@ class OperationalTests(unittest.TestCase):
         self.assertTrue(rows[0]["prompt"].endswith(".prompt.md"))
 
     def test_adjudicator_reads_the_whole_prompt(self):
-        text = " ".join((ROOT / ".claude" / "agents" / "matcher-adjudicator.md").read_text(encoding="utf-8").split())
+        text = " ".join((ROOT / "integrations" / "claude-code" / "agents" / "matcher-adjudicator.md").read_text(encoding="utf-8").split())
         self.assertIn("Read the whole file", text)
         self.assertIn("Never answer from part of the prompt.", text)
         brief = " ".join((ROOT / "docs" / "agent-instructions.md").read_text(encoding="utf-8").split())

@@ -8,7 +8,7 @@ from test_intelligence_matcher.prompt import INSTRUCTIONS
 
 from .support import ROOT
 
-AGENT = ROOT / ".claude" / "agents" / "matcher-adjudicator.md"
+AGENT = ROOT / "integrations" / "claude-code" / "agents" / "matcher-adjudicator.md"
 HOST_INSTRUCTIONS = ROOT / "docs" / "agent-instructions.md"
 
 
@@ -51,12 +51,18 @@ class RestrictedAgentDefinitionTests(unittest.TestCase):
                        "Never invent or alter evidence to fill a field"):
             self.assertIn(phrase, self.body)
 
-    def test_recommended_for_claude_code_with_a_generic_fallback(self):
+    def test_generic_workflow_supports_isolation_without_wrappers(self):
         text = HOST_INSTRUCTIONS.read_text(encoding="utf-8")
-        self.assertIn("Recommended in Claude Code", text)
-        self.assertIn("matcher-adjudicator", text)
+        self.assertNotIn("Claude Code", text)
+        self.assertNotIn("matcher-adjudicator", text)
+        self.assertNotIn("integrations/", text)
         self.assertIn("general-purpose sub-agent or your environment's equivalent", " ".join(text.split()))
         self.assertIn("Use one sub-agent per prompt in every case.", text)
+
+    def test_optional_integration_recommends_restricted_agent(self):
+        text = (AGENT.parent.parent / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Recommended in Claude Code", text)
+        self.assertIn("matcher-adjudicator", text)
 
 
 if __name__ == "__main__":

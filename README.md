@@ -23,7 +23,7 @@ reading and leaves the judgment visible:
 - Each verdict names its candidate tests, the quoted assertions and the remaining gaps.
 - A reviewer can confirm or reject a verdict without starting from scratch.
 
-**Intended use:** open a checkout of this project in an AI coding environment (for example Claude Code).
+**Intended use:** open a checkout of this project in an AI coding environment.
 Use your existing subscription to build the two inventories and answer the matching prompts. Then review
 the Coverage Report.
 
@@ -68,14 +68,14 @@ provide semantic fields and candidate classifications only. **Code alone decides
 
 ### The three agents
 
-| Agent | Instructions | Claude Code agent type | Reads | Writes |
-|---|---|---|---|---|
-| Requirements Inventory | [`agents/requirements-inventory.agent.md`](agents/requirements-inventory.agent.md) | `requirements-inventory` | Jira, through a read-only MCP server | `requirements-inventory.json` and `.md` |
-| Test Inventory | [`agents/test-inventory.agent.md`](agents/test-inventory.agent.md) | `test-inventory` | Playwright test sources within the read scope | `test-inventory.json` and `.md` |
-| Matcher adjudicator | The prompt file written by the engine | `matcher-adjudicator` (Read and Write tools only) | One prompt file | One JSON answer |
+| Agent | Instructions | Reads | Writes |
+|---|---|---|---|
+| Requirements Inventory | [Requirements instructions](agents/requirements-inventory.agent.md) | Jira through read-only MCP | `requirements-inventory.json` and `.md` |
+| Test Inventory | [Test instructions](agents/test-inventory.agent.md) | Playwright sources within the read scope | `test-inventory.json` and `.md` |
+| Matcher adjudicator | Engine-generated prompt | One prompt file | One JSON answer |
 
-The instruction files are runtime-neutral. The Claude Code agent types in [`.claude/agents/`](.claude/agents/)
-are thin wrappers that point to them and restrict their tools.
+These instructions work directly in a host agent. The [optional Claude Code integration](integrations/claude-code/README.md)
+provides locally installable wrappers with tool restrictions.
 
 ### Requirements Inventory
 
@@ -186,19 +186,8 @@ a separate LLM API key or API subscription. The host agent:
 
 The procedure is in [`docs/agent-instructions.md`](docs/agent-instructions.md).
 
-- **Claude Code (optimized).** Start Claude Code in the root of this checkout. The project-local agent
-  types `requirements-inventory`, `test-inventory` and `matcher-adjudicator` are then available. Each
-  answer comes from its own `matcher-adjudicator` sub-agent, which has only Read and Write and starts with
-  a small context.
-- **Codex or another agent environment (generic).** Follow the same instruction files and
-  `docs/agent-instructions.md`. Use the environment's own isolated contexts (sub-agents or new sessions)
-  for adjudication. If it cannot isolate contexts, the agent answers itself and must tell the user that
-  the answers were not isolated. Nothing in the workflow requires Claude Code features.
-- **Model and effort.** The project-local agents use `model: inherit`, and their effort is inherited
-  too. They run with the model and effort of the session that starts them, so choose those for the
-  session. The validation baseline used `claude-opus-5-5` at effort `high`. That is the development and
-  validation configuration, **not a product requirement**. The exact model identifier and token
-  usage for the Codex evaluation were unavailable.
+Use a fresh sub-agent or session for each prompt where supported. Otherwise answer directly and
+disclose the lack of isolation. Choose the model and effort in your host environment.
 
 ### Golden replay
 
@@ -213,7 +202,7 @@ anything new, so it cannot analyze a real project.
 | Python 3.12 (3.12.10), standard library only, on Windows 11 | **Validated:** full offline suite, CLI, clean-copy runs |
 | Python 3.12.16 and 3.15.2 on macOS | **Validated locally:** full offline suite |
 | Linux | Configured in GitHub Actions. Hosted execution remains unverified |
-| Claude Code desktop app and CLI on Windows, interactive and headless (`claude -p`), with the project-local agents, `claude-opus-5-5` at effort `high` | **Validated:** synthetic evaluations; one real-project pilot |
+| Claude Code desktop app and CLI on Windows, interactive and headless (`claude -p`), with the historical project-local agents, `claude-opus-5-5` at effort `high` | **Validated:** synthetic evaluations; one real-project pilot |
 | Atlassian (Jira) MCP server, read-only, through the user's existing connection | **Validated once** (real-project pilot) |
 | `npx playwright test --list` on a real project | **Validated once** (real-project pilot) |
 | Codex | **Validated:** file-based adjudication with existing Taskboard inventories. Agreement was 7/7 verdicts and 84/84 candidate classifications for this synthetic run |
@@ -315,19 +304,14 @@ the dependency roots and the denied patterns.
 
 ### 3. Give the agent access
 
-Start Claude Code in the root of this checkout. Make sure it can read and write the workspace and read
-the test project:
-- in the CLI, start it with `--add-dir <workspace> --add-dir <test project>`;
-- in the desktop app, add both folders to the session.
-
-The Requirements Inventory additionally needs the Jira MCP server connected in that session. Other agent
-environments need the equivalent access.
+Start your agent in the checkout root with read/write access to the workspace and read access
+to the test project. Requirements Inventory also needs a connected read-only Jira MCP server.
 
 ### 4. Generate the Requirements Inventory
 
 Ask the agent, for example:
 
-> Use the `requirements-inventory` agent to build the requirements inventory in SAMPLE mode.
+> Follow `agents/requirements-inventory.agent.md` to build the requirements inventory in SAMPLE mode.
 > Workspace: `<workspace>`, profile: `<workspace>/profile.toml`.
 
 Review the SAMPLE output in `runtime/requirements-inventory/sample/`, then run FULL mode the same way.
@@ -344,7 +328,7 @@ Then:
 
 Ask the agent:
 
-> Use the `test-inventory` agent to build the test inventory in FULL mode.
+> Follow `agents/test-inventory.agent.md` to build the test inventory in FULL mode.
 > Workspace: `<workspace>`, profile: `<workspace>/profile.toml`.
 
 The agent runs `npx playwright test --list --reporter=json` (which lists tests without running them),
@@ -373,7 +357,7 @@ Notes:
 
    > Follow `docs/agent-instructions.md` with profile `<workspace>/profile.toml` and run name `<run>`.
 
-In Claude Code, each prompt is answered by a `matcher-adjudicator` sub-agent. Real-project prompts are
+Read each prompt completely. Real-project prompts are
 large, 65 to 85 kB each in the pilot.
 
 ### 7. Resume an interrupted run
@@ -480,7 +464,7 @@ Exit codes:
 | `plan-test-batches`: "cannot resume: … changed" | The instructions, test list, profile or discovery changed since the FULL run started; start a new run folder |
 | `discover-tests` reports issues | Duplicate stable IDs, reporter errors or non-portable paths in the Playwright list; fix them before planning batches |
 | Many tests are `conditional` | A skip condition depends on a file outside `corpus_root`; add it under `[tests.dependency_roots]` |
-| A headless Claude Code host stops a long inventory run after about 10 minutes | Set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` for the host and enforce your own external timeout; then resume |
+
 | "run is locked by another process" | Another command is using the run; wait until it finishes |
 
 ## Known limitations

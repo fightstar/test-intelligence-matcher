@@ -1,6 +1,6 @@
 # Instructions for a host AI agent
 
-These instructions are for an AI coding agent (for example Claude Code or Codex) that runs the Test
+These instructions are for any coding agent that runs the Test
 Intelligence Matcher for a user. They need no API key: the agent answers adjudication prompts itself,
 using the user's existing agent environment. They do not depend on a particular agent or provider.
 
@@ -56,20 +56,9 @@ Use `<run dir>/agent/answers/NNNN.json` as the answer path, with the same `NNNN`
 environment cannot isolate contexts, answer the prompt yourself, following the same rules, and tell the
 user that the answers were not produced in isolated contexts.
 
-Recommended in Claude Code: when your session runs in the project root, start each isolated context
-as the sub-agent type `matcher-adjudicator` (`.claude/agents/matcher-adjudicator.md`) with the same
-brief.
-- It has only the Read and Write tools and no CLAUDE.md files. It checks its answer against the prompt's
-  output schema and rules before writing.
-- It inherits your session's model and effort, so run your session with the model and effort you want
-  the adjudication to use.
-- Name it in the `--agent` label.
-- It needs about a sixth of the starting context of a general-purpose sub-agent (measured on the
-  synthetic datasets).
-- If the agent type is not available (the session runs elsewhere, or another agent environment), use a
-  general-purpose sub-agent or your environment's equivalent.
-
-Use one sub-agent per prompt in every case.
+If delegating, use a general-purpose sub-agent or your environment's equivalent.
+Use one sub-agent per prompt in every case. Check the response against the complete prompt's
+schema and evidence rules before writing.
 
 ## 4. Submit the answer
 

@@ -9,8 +9,8 @@ from .test_restricted_agent import frontmatter
 
 REQUIREMENTS = ROOT / "agents" / "requirements-inventory.agent.md"
 TESTS = ROOT / "agents" / "test-inventory.agent.md"
-CLAUDE_REQUIREMENTS = ROOT / ".claude" / "agents" / "requirements-inventory.md"
-CLAUDE_TESTS = ROOT / ".claude" / "agents" / "test-inventory.md"
+CLAUDE_REQUIREMENTS = ROOT / "integrations" / "claude-code" / "agents" / "requirements-inventory.md"
+CLAUDE_TESTS = ROOT / "integrations" / "claude-code" / "agents" / "test-inventory.md"
 
 
 def flat(path):
