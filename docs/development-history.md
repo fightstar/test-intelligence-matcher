@@ -67,7 +67,7 @@ supports `agent` and `golden`. With Agent Exchange, the host handles model acces
 each prompt. The CLI exposes pending requests, stores each submission once and resumes the run through
 the shared validation and reporting path. Claude Code can use [optional wrappers](../integrations/claude-code/README.md) around generic instructions. Codex uses the same file contract. See the [agent workflow](agent-instructions.md).
 
-Development reduced overhead by giving each adjudicator one prompt and restricting the Claude Code
+See [performance](performance.md) for measurement boundaries. Development reduced overhead by giving each adjudicator one prompt and restricting the Claude Code
 adjudicator to Read and Write. Inventory instructions reuse source analysis, write records once, and use
 deterministic assembly and copying. In one historical synthetic inventory comparison, processed input
 fell from 2.11 million to 0.92 million tokens across the two inventory agents. Host configuration and
@@ -86,23 +86,23 @@ host filesystem permissions, and a concurrent change between the check and open 
 
 The [GitHub Actions workflow](../.github/workflows/ci.yml) added in `a59697e` configures the offline suite
 on Windows, macOS and Ubuntu with Python 3.12 and 3.15. It runs on pushes to `main`, pull requests
-targeting `main`, and manual dispatch. The matrix describes intended coverage. Hosted execution remains
-unverified.
+targeting `main`, and manual dispatch. All six jobs passed on [main at 51f3b33](https://github.com/fightstar/test-intelligence-matcher/actions/runs/51695508376)
+with 305 tests discovered per job and one expected case-sensitive alias skip in each Ubuntu job.
 
 ## Confirmed validation results
 
-The current baseline is the experimental 0.1.0 source checkout at `a59697e`. Historical release-candidate
+The current baseline is the experimental 0.1.0 source checkout at `51f3b33`. Historical release-candidate
 and Claude Code results describe earlier configurations.
 
 | Check | Scope and result |
 | --- | --- |
 | Historical offline regression | The clean 0.1.0 release candidate passed 329 tests on Windows 11 with Python 3.12.10, before the provider-specific integration was removed. |
-| Current offline regression | The baseline passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2. These checks cover engine behavior, contracts, durability, fixture integrity and offline workflows. |
-| Current Golden Replay | The engine reproduced all approved verdicts for Library (11/11) and Taskboard (7/7) by replaying the supplied labels. Replay exercises the deterministic pipeline. |
+| Earlier local offline regression | The earlier checkout passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2. These checks cover engine behavior, contracts, durability, fixture integrity and offline workflows. |
+| Earlier Golden Replay | The engine reproduced all approved verdicts for Library (11/11) and Taskboard (7/7) by replaying the supplied labels. Replay exercises the deterministic pipeline. |
 | Historical Claude Code integration | Claude Code exercised the file exchange with synthetic fixtures and ran a real-project pilot covering read-only Jira access, Playwright discovery, inventory generation and matching. The pilot had no approved labels for measuring semantic agreement. |
 | Historical Claude Code semantic evaluation | The restricted Library adjudicator agreed with 11/11 approved verdicts and 105/110 candidate labels. All five candidate differences were `supporting` versus `rejected`, with no verdict changes. |
-| Current Codex integration | Using existing Taskboard inventories, Codex answered seven prompts in separate contexts. The original answers were submitted, the run resumed, and the engine produced a completed report with zero contract violations. |
-| Current Codex semantic evaluation | Taskboard agreement was 7/7 at the requirement level and 84/84 at the candidate level, with zero false `covered` and false `uncovered` verdicts. Orchestration and submission took 108 seconds in total. The exact model identifier and token consumption were unavailable. |
+| Historical Codex integration | Using existing synthetic Taskboard inventories for Agent Exchange only, Codex answered seven prompts in separate contexts. The original answers were submitted, the run resumed, and the engine produced a completed report with zero contract violations. |
+| Historical Codex semantic evaluation | Taskboard agreement was 7/7 at the requirement level and 84/84 at the candidate level, with zero false `covered` and false `uncovered` verdicts. Orchestration and submission took 108 seconds in total. The exact model identifier and token consumption were unavailable. |
 
 In the Codex evaluation, each context received one requirement prompt. The approved labels were held
 back until the original responses were submitted and the verdicts finalized. This is independent
@@ -121,4 +121,4 @@ substantial context and review. See the [known limitations](limitations.md).
 Future evaluation could add independently authored, multiply reviewed datasets and repeat runs across
 hosts and configurations. Labelled retrieval evaluations could measure which relevant tests fall below
 the cut-off before changing ranking. Further work could measure how batching and shared dependency
-analysis affect inventory cost and evidence completeness. Hosted matrix execution remains to be verified.
+analysis affect inventory cost and evidence completeness. Live discovery and delegation of the relocated Claude Code wrappers remain unverified.

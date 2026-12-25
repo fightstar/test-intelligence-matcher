@@ -38,6 +38,7 @@ All three definitions inherit the session model and effort. Choose them before d
 Earlier Windows desktop and CLI runs included synthetic evaluations and one real-project pilot.
 The restricted adjudicator was validated on synthetic data only. Its initial context measured
 about one sixth of a general-purpose agent's. These results predate relocation.
+Live discovery and delegation of the relocated wrappers remain unverified. See [performance](../../docs/performance.md).
 See [validation history](../../docs/development-history.md).
 
 For historical headless inventory timeouts around ten minutes, setting

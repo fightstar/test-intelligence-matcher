@@ -24,7 +24,7 @@ evaluate: finished run + approved expected verdicts → evaluation.json / evalua
 | Component | Runs as | Input | Output | Standalone usage |
 |---|---|---|---|---|
 | Requirements Inventory | LLM agent following `agents/requirements-inventory.agent.md` | Profile `[tracker]`, Jira via MCP | `requirements-inventory.json` / `.md` | Run the agent; check with `validate-requirements` |
-| Test Inventory | LLM agent following `agents/test-inventory.agent.md` (FULL: one fresh context per batch where the host supports sub-agents) | Profile `[tests]`, Playwright list JSON, test sources inside the read scope | `test-inventory.json` / `.md` | `discover-tests`, `plan-test-batches`, run the agent per batch, `check-test-batch`, `assemble-tests`, `validate-tests` |
+| Test Inventory | LLM agent following `agents/test-inventory.agent.md` (FULL: optional fresh context per batch) | Profile `[tests]`, Playwright list JSON, test sources inside the read scope | `test-inventory.json` / `.md` | `discover-tests`, `plan-test-batches`, run the agent per batch, `check-test-batch`, `assemble-tests`, `validate-tests` |
 | Matcher engine | `python -m test_intelligence_matcher` | Profile `[matcher]`, both inventories, adjudicator | Run directory, reports, evaluation | `retrieve`, `run`, `pending`, `submit`, `status`, `report`, `evaluate` |
 
 Separation rule: code does only deterministic work (discovery plumbing, validation, retrieval,
@@ -46,7 +46,7 @@ aggregation, persistence). Semantic fields come only from the model. Verdicts co
 | Evaluation | `evaluation.py` | Compares a run with approved expected verdicts after the fact (ADR-25); reads the labels only then |
 | Discovery plumbing | `discovery.py` | Playwright list-reporter JSON → discovery manifest with stable IDs, categories, static execution hints, duplicates, and the discovery scope (`included_paths`, `excluded_paths`, counts of spec files and tests left out) |
 | Read scope | `scope.py`, `config.py` | Test Inventory read scope: `corpus_root` plus named read-only dependency roots (`[tests.dependency_roots]`, referenced as `@name`); built-in and configured sensitive patterns are never readable; portable source references; dependency roots never add tests |
-| Test Inventory batches | `batches.py` | Deterministic plan (whole spec files in discovery order, default 15 tests), manifest with instruction, list, profile and discovery hashes; batch status derived from the batch files; per-batch check (planned stable IDs in order, discovery fields unchanged, record contract, execution conditions, readable sources, dependency notes); deterministic assembly in manifest order |
+| Test Inventory batches | `batches.py` | Deterministic plan (specs in discovery order, splitting oversized files, default 15 tests), manifest with instruction, list, profile and discovery hashes; batch status derived from the batch files; per-batch check (planned stable IDs in order, discovery fields unchanged, record contract, execution conditions, readable sources, dependency notes); deterministic assembly in manifest order |
 
 ### Candidate classifications
 
@@ -165,7 +165,7 @@ verdicts or other results through the exchange, and never assigns a verdict. Pro
 
 ## Profile
 
-One TOML file per target project (`profiles/example.toml`): `[project]`, `[tracker]` (read by the
+See the [configuration reference](configuration.md). One TOML file per target project (`profiles/example.toml`): `[project]`, `[tracker]` (read by the
 Requirements Inventory agent), `[tests]` (read by the Test Inventory agent and `discover-tests`) and
 `[matcher]` (read by the engine). Select `agent` for file-based adjudication or `golden` for offline replay.
 

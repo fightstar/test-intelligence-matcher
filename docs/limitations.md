@@ -107,10 +107,7 @@ Report.
     writer's claim.
 - **Large suites are expensive.**
   - The Test Inventory reads every test and the code it calls.
-  - On a real 89-test feature area, the context of a single-context run grew to about 400k tokens, and the
-    inventory used most of the run's processed input.
-  - One fresh context per batch bounds the peak context, but it re-reads shared code and processes about
-    30% more input.
+  - See [performance](performance.md) for pilot input costs and the context trade-off of fresh batches.
 - **Real integrations were exercised once.** Jira MCP access, real Playwright discovery and multi-batch
   assembly were each used in one real-project trial only.
 
@@ -133,11 +130,7 @@ Report.
   - See the [optional Claude Code integration](../integrations/claude-code/README.md) for its isolation limits.
   - Validation still rejects contract failures, such as an empty `testQuote`.
 - **Isolation costs tokens.**
-  - Each adjudication sub-agent starts with about 36k tokens of environment context (tool definitions and
-    listings) on the desktop host.
-  - The dispatching session adds about 46k processed input per request.
-  - The environment's `subagentTokens` figure is the final context size, not the sum over calls.
-  - Answering several requests in one context would save tokens but would make isolation instruction-only.
+  - Fresh sessions repeat host setup. Sharing a session weakens isolation. See [measurements](performance.md).
 - **Validated environments are narrow.**
   - Historical Claude Code validation used the desktop app and CLI on Windows, including interactive
     and headless execution, with `claude-opus-5-5` at effort `high`.
@@ -149,10 +142,8 @@ Report.
 
 ## Platform and tooling
 
-- **Python.** The earlier release candidate was verified on Windows 11 with Python 3.12.10. The
-  current offline suite passed 303 tests on macOS with Python 3.12.16 and 303 with Python 3.15.2.
-- **Continuous integration.** GitHub Actions is configured for Windows, macOS and Ubuntu. Hosted
-  execution remains unverified.
+- **Hosted offline suite.** All six jobs passed on [main at 51f3b33](https://github.com/fightstar/test-intelligence-matcher/actions/runs/51695508376)
+with 305 tests discovered per job and one expected case-sensitive alias skip in each Ubuntu job.
 - **Source checkout only.**
   - A non-editable `pip install .` has not been validated.
   - An installed package would not include `agents/`, `schemas/`, `profiles/` or the fixtures. In such a
