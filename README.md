@@ -1,122 +1,194 @@
 # Test Intelligence Matcher
 
-> **Experimental (0.1.0).** Use it for read-only coverage analysis whose results a person reviews. Its
-> accuracy on real projects has not been independently measured.
+**AI-assisted requirements-to-test coverage analysis with deterministic evidence validation.**
 
-Test Intelligence Matcher estimates which product requirements are verified by automated Playwright
-tests. It reads requirements from Jira and builds an inventory of what each test actually asserts. It
-then matches the two and gives each requirement a conservative, evidence-backed verdict: `covered`,
-`partial`, `uncovered` or `indeterminate`. Every `covered` or `partial` verdict quotes the assertions it
-relies on.
+Project-agnostic · Model-agnostic · Agent-agnostic
 
-## What it is for
+[![CI on main](https://github.com/fightstar/test-intelligence-matcher/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/fightstar/test-intelligence-matcher/actions/workflows/ci.yml?query=branch%3Amain)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB)](#quick-start)
+[![MIT License](https://img.shields.io/badge/License-MIT-2E7D32)](LICENSE)
+[![Windows / macOS / Linux](https://img.shields.io/badge/OS-Windows%20%2F%20macOS%20%2F%20Linux-555555)](#supported-environments)
 
-QA teams often need answers to questions like these:
+---
 
-- Which acceptance criteria of a feature have an automated test that asserts the expected result?
-- Which have only a partial check, or none?
-- Which tests merely visit a page without asserting the outcome?
-- Which tests are disabled or depend on unresolved helpers?
+## Having automated tests does not mean your requirements are covered.
 
-Answering this by hand means reading tickets and test code side by side. The Matcher automates the
-reading and leaves the judgment visible:
-- Each verdict names its candidate tests, the quoted assertions and the remaining gaps.
-- A reviewer can confirm or reject a verdict without starting from scratch.
+A large automated test suite can still leave critical product requirements unverified. Test names, ticket references and code coverage metrics alone cannot tell you whether a test actually asserts the expected product behavior.
 
-**Intended use:** open a checkout of this project in an AI coding environment.
-Use your existing subscription to build the two inventories and answer the matching prompts. Then review
-the Coverage Report.
+**Test Intelligence Matcher** connects product requirements with automated test evidence to help QA teams identify coverage gaps, partial coverage and missing assertions.
 
-## What it is not
+It combines AI-powered semantic analysis with a deterministic Python engine, producing traceable coverage reports that engineers can inspect and review.
 
-- **Static analysis only.** Verdicts come from test source code. The Matcher **never runs application
-  tests** and never contacts the application under test. A `covered` verdict does not show that the test
-  runs or passes.
-- **Every verdict needs human review.** Inventories and candidate classifications are model judgments.
-  The engine validates their form and evidence, not their meaning.
-- **Real-project accuracy is unmeasured.** Validation used small synthetic datasets and one unlabelled
-  real-project pilot. No independent accuracy benchmark exists.
-- **`uncovered` is bounded.** It means that no sufficient assertion evidence was found among the
-  candidates within the configured analysis and retrieval scope (the BM25 top-K, default 20, of the tests
-  in scope). It does not mean that no test anywhere covers the requirement.
+## Key features
 
-- **Large inventories are expensive.** Review [historical costs and batching trade-offs](docs/performance.md)
-  before choosing the discovery scope.
-- **Project data must stay private.** Inventories, prompts, answers, reports and run folders contain
-  your requirements and test code. Keep them in a private workspace outside this checkout. Never publish
-  or commit them.
-- **The read scope is not a sandbox.** The agents are instructed which files they may read, and
-  `check-test-batch` rejects out-of-scope references afterwards. What an agent can actually open is
-  decided by the host environment's permissions.
-  ReadScope checks the supplied path, intermediate symlink paths and the resolved target before
-  reading or hashing. Sensitive patterns use case-insensitive matching. Concurrent replacement of
-  a file or parent directory can race the check and open. Use host filesystem permissions to enforce
-  access where paths can be changed by an untrusted process.
+- **Requirements-to-test traceability** — connect product requirements and expected outcomes with relevant automated tests.
+- **Assertion-level evidence** — analyze actual assertions, including those inside Page Objects and shared helpers.
+- **Semantic matching** — evaluate behavior and meaning rather than relying solely on test names or keyword similarity.
+- **Deterministic evidence validation** — validate model responses, evidence references and coverage classification rules.
+- **Coverage gap detection** — distinguish covered, partially covered, uncovered and indeterminate requirements.
+- **Agent and model independence** — use a compatible AI coding environment without depending on a specific LLM provider.
+- **Resumable workflows** — preserve progress and continue interrupted analysis without repeating completed work.
+- **Read-only analysis** — inspect requirements and test sources without modifying them or executing application tests.
 
 ## How it works
 
+The workflow consists of two inventories, candidate retrieval, semantic adjudication and deterministic validation.
+
+```mermaid
+flowchart TD
+    R[Product requirements] --> RI["AI · Requirements Inventory"]
+    T[Automated tests] --> TI["AI · Test Inventory"]
+    RI --> B["Python · BM25 candidate retrieval"]
+    TI --> B
+    B -->|Agent Exchange| A["AI · Semantic adjudication"]
+    A -->|AI responses| V["Python · Evidence validation and verdict rules"]
+    V -->|Validated results| C["Python · Coverage Report"]
 ```
-Jira (read-only MCP) ──► Requirements Inventory agent ──► requirements-inventory.json
-Playwright project ────► Test Inventory agent ─────────► test-inventory.json
-                                                              │
-        Matcher engine (Python, standard library only) ◄──────┘
-        BM25 top-K candidates ──► one adjudication prompt per requirement
-        ──► answer validation ──► verdict by deterministic rules ──► Coverage Report
-```
 
-Code does all deterministic work: discovery, validation, retrieval, aggregation and persistence. Models
-provide semantic fields and candidate classifications only. **Code alone decides every verdict.**
-
-### The three agents
-
-| Agent | Instructions | Reads | Writes |
-|---|---|---|---|
-| Requirements Inventory | [Requirements instructions](agents/requirements-inventory.agent.md) | Jira through read-only MCP | `requirements-inventory.json` and `.md` |
-| Test Inventory | [Test instructions](agents/test-inventory.agent.md) | Playwright sources within the read scope | `test-inventory.json` and `.md` |
-| Matcher adjudicator | Engine-generated prompt | One prompt file | One JSON answer |
-
-These instructions work directly in a host agent. The [optional Claude Code integration](integrations/claude-code/README.md)
-provides locally installable wrappers with tool restrictions.
-
-For retrieval, evidence checks and verdict rules, see the [architecture](docs/architecture.md).
-
-## Getting started
-
-Run from a source checkout with Python 3.12+. Try the [offline Library demo](docs/user-guide.md#quick-start-with-synthetic-data)
-or follow the [private project workflow](docs/user-guide.md#real-project-execution).
-Agent Exchange uses files with your coding agent. Golden replay uses approved labels offline.
-See [validation history](docs/development-history.md#confirmed-validation-results) for platform and agent results.
-
-## Known limitations
-
-These are the main ones; the full list is in [`docs/limitations.md`](docs/limitations.md).
-
-- Verdicts are static evidence and need human review. Semantic accuracy has been measured only on small
-  synthetic datasets, which are not blind and share an author with the prompts.
-- `uncovered` is limited to the top-K lexical candidates. Paraphrased or differently named tests can be
-  missed.
-- Inventory content is a model judgment and varies between runs: for example, outcome status and which
-  helper assertions are recorded.
-- Requirements with incomplete expected outcomes stay `indeterminate` until a person completes them.
-- The adjudication sub-agent's isolation and the Test Inventory read scope rely on the host environment
-  and the agent following its instructions.
-- Inventory support covers Jira and Playwright (TypeScript).
-
-## Project documentation
-
-| Document | Content |
+| Stage | Responsibility |
 |---|---|
-| [User guide](docs/user-guide.md) | Setup, synthetic demo, private workflow and reports |
-| [Configuration](docs/configuration.md) | Profile keys, defaults and scope |
-| [CLI reference](docs/cli-reference.md) | Commands, exit codes and troubleshooting |
-| [Performance](docs/performance.md) | Historical measurements and scaling limits |
-| [`docs/architecture.md`](docs/architecture.md) | Components, engine stages, rules, identity and resume |
-| [`docs/agent-instructions.md`](docs/agent-instructions.md) | Procedure for the host AI agent |
-| [`docs/design-decisions.md`](docs/design-decisions.md) | Design decisions |
-| [`docs/development-history.md`](docs/development-history.md) | Development history and validation results |
-| [`docs/limitations.md`](docs/limitations.md) | Known limitations |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
+| Requirements Inventory | Extract independently testable requirements and expected outcomes |
+| Test Inventory | Discover tests and analyze assertions, dependencies and execution conditions |
+| Candidate Retrieval | Rank relevant test candidates using BM25 |
+| Semantic Adjudication | Evaluate candidate tests against expected product behavior |
+| Evidence Validation | Validate responses and apply deterministic verdict rules |
+| Coverage Report | Present requirement-level verdicts, supporting evidence and gaps |
+
+The separation between AI reasoning and deterministic processing is a core design principle.
+
+AI interprets requirements and test behavior. The Python engine controls retrieval, validates submitted evidence, applies verdict rules and generates the final report.
+
+See the [architecture documentation](docs/architecture.md) for implementation details.
+
+## Coverage reports
+
+Each requirement receives one of four verdicts:
+
+| Verdict | Meaning |
+|---|---|
+| Covered | At least one eligible test provides validated assertion evidence for every expected outcome |
+| Partial | A test provides evidence for some expected outcomes, but gaps remain |
+| Uncovered | No sufficient assertion evidence was found among the retrieved candidates |
+| Indeterminate | Available information is insufficient to establish a reliable verdict |
+
+Reports include requirement references, candidate tests, verbatim assertion evidence, identified gaps and reasons for each verdict.
+
+### Example: Taskboard
+
+**[View the complete Taskboard Coverage Report](examples/coverage-report.md)**
+
+The included synthetic Taskboard dataset demonstrates all four coverage classifications.
+
+| Covered | Partial | Uncovered | Indeterminate |
+|---:|---:|---:|---:|
+| 3 | 2 | 1 | 1 |
+
+These are the approved verdicts for seven fictional product requirements, reproducible through the offline Golden Replay workflow.
+
+## Quick start
+
+Requirements: Python 3.12 or later and Git.
+
+If your Python 3.12+ interpreter is named `python3`, use it in place of `python`.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/fightstar/test-intelligence-matcher.git
+cd test-intelligence-matcher
+```
+
+Run the included Library demonstration:
+
+```bash
+python -m test_intelligence_matcher run --profile fixtures/synthetic/library/profile.toml --run-name demo
+```
+
+Open the generated report:
+
+`runs/demo/report.md`
+
+The demonstration uses synthetic requirements, test inventories and approved labels. It requires no Jira connection, AI agent, API key or third-party Python packages.
+
+An exit code of 2 is expected because the demonstration intentionally includes indeterminate requirements.
+
+See the [complete quick-start guide](docs/user-guide.md#quick-start-with-synthetic-data) for validation, retrieval and evaluation commands.
+
+## Use your own AI agent
+
+Test Intelligence Matcher uses a provider-independent, file-based Agent Exchange workflow.
+
+The engine generates structured adjudication prompts. Your AI agent reads each prompt, produces a structured response and submits it for validation.
+
+There is no direct dependency on an LLM API or a specific model.
+
+To try Agent Exchange with the included synthetic dataset, open the repository in a compatible AI coding environment and provide this instruction:
+
+> Follow `docs/agent-instructions.md` with profile `profiles/synthetic-library-agent.toml` and run name `agent-demo`.
+
+The agent handles prompt processing, response submission and workflow continuation.
+
+See the [agent instructions](docs/agent-instructions.md).
+
+## Supported environments
+
+| Component | Current support |
+|---|---|
+| Operating systems | Windows, macOS and Linux |
+| Python | 3.12+ |
+| Requirements inventory | Jira through read-only MCP access |
+| Test inventory | Playwright / TypeScript |
+| AI environment | Compatible file-based coding agents |
+| Optional integration | Claude Code |
+| Execution modes | Agent Exchange and offline Golden Replay |
+
+Agent Exchange has been exercised in Claude Code and Codex. The matching engine is independent of either environment.
+
+See the [validation history](docs/development-history.md) for the scope of these evaluations.
+
+## Analyze your own project
+
+1. Prepare a private analysis workspace.
+2. Configure a project profile using `profiles/example.toml`.
+3. Generate and review the Requirements Inventory.
+4. Generate and validate the Test Inventory.
+5. Run Agent Exchange.
+6. Review the Coverage Report.
+
+Follow the [user guide](docs/user-guide.md) for the complete workflow.
+
+## Project status
+
+Test Intelligence Matcher is an experimental open-source project.
+
+The deterministic engine is covered by an automated regression suite running on Windows, macOS and Linux.
+
+Coverage verdicts represent static assertion evidence, not successful test execution. Semantic judgments require human review, and accuracy on real-world projects has not yet been independently established.
+
+Results are bounded by the configured analysis and retrieval scope. Large inventories can require substantial AI context and processing resources.
+
+Keep project-specific data and generated artifacts in a private workspace.
+
+For further details, see [known limitations](docs/limitations.md) and [performance considerations](docs/performance.md).
+
+## Documentation
+
+| Document | Description |
+|---|---|
+| [User guide](docs/user-guide.md) | Setup, demonstrations and real-project workflows |
+| [Configuration](docs/configuration.md) | Profiles, parameters and analysis scope |
+| [CLI reference](docs/cli-reference.md) | Commands and troubleshooting |
+| [Architecture](docs/architecture.md) | Engine design and validation rules |
+| [Agent instructions](docs/agent-instructions.md) | Universal Agent Exchange workflow |
+| [Optional Claude Code integration](integrations/claude-code/README.md) | Host-specific configuration |
+| [Performance](docs/performance.md) | Measurements and scalability considerations |
+| [Development history](docs/development-history.md) | Engineering decisions and validation results |
+| [Design decisions](docs/design-decisions.md) | Architectural rationale |
+| [Known limitations](docs/limitations.md) | Analysis boundaries and constraints |
+| [Changelog](CHANGELOG.md) | Project changes |
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
+
+Copyright © 2026 Vladyslav Shevchenko.
