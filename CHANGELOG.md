@@ -3,7 +3,7 @@
 All notable changes to this project are recorded here. Versions follow semantic versioning; while the
 major version is 0, any release may change contracts.
 
-## [0.1.0] - unreleased (draft)
+## [0.1.0] - 2026-12-27
 
 First experimental release, for read-only static coverage analysis whose results a person reviews.
 Real-project semantic accuracy has not been independently measured.
@@ -41,14 +41,18 @@ Real-project semantic accuracy has not been independently measured.
   - fictional library and taskboard datasets with owner-approved golden labels and expected verdicts;
   - the greenhouse hardening fixture.
 - **Tests:** Offline regression suite for the engine and supported workflows.
-- **Documentation:** README, architecture, design decisions, limitations and agent procedure.
+- **Documentation:** README, user guide, example Coverage Report, provider-independent agent instructions, architecture, design decisions, limitations and agent procedure.
 
 ### Validation
 
 - The earlier release candidate passed the offline suite on Windows 11 with Python 3.12.10.
   Historical Claude Code validation covered synthetic runs and one real-project integration pilot.
-- All six jobs passed on [main at 51f3b33](https://github.com/fightstar/test-intelligence-matcher/actions/runs/51695508376)
-  with 305 tests discovered per job and one expected case-sensitive alias skip in each Ubuntu job.
+- [Hosted CI at 92cdce2](https://github.com/fightstar/test-intelligence-matcher/actions/runs/52097255221)
+  passed all six configurations across Ubuntu, macOS and Windows with Python 3.12 and 3.15.
+  The offline suite contained 305 discovered tests.
+- Offline Golden Replay matched all approved verdicts (Library 11/11, Taskboard 7/7).
+  The example report reproduced byte for byte and all seven pinned fixture hashes matched.
+- Agent Exchange initialized 11 pending prompts without provider credentials.
 - Codex completed file-based adjudication using existing synthetic Taskboard inventories. Agreement
   was 7/7 requirement verdicts and 84/84 candidate classifications, with zero contract violations.
 - See the [development history](docs/development-history.md#confirmed-validation-results).
